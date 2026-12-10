@@ -9,7 +9,7 @@ const js = await build({
   target: "es2020", write: false, legalComments: "none",
 });
 const font = readFileSync(
-  "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2").toString("base64");
+  "node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2").toString("base64");
 const css = readFileSync("src/styles.css", "utf8")
   .replace("__FONT__", `url(data:font/woff2;base64,${font}) format("woff2")`);
 const html = readFileSync("src/index.html", "utf8")

@@ -4,14 +4,14 @@
 import { V } from "./detector.js";
 
 export const LOOK = {
-  [V.NORMAL]:     { color: "#4BE38A", word: "In rhythm" },
-  [V.GRID_EVENT]: { color: "#9A9BFF", word: "Real grid event" },
-  [V.FABRICATED]: { color: "#FF4D5E", word: "Fake readings" },
-  [V.REPLAY]:     { color: "#FF4D5E", word: "Old readings re-sent" },
-  [V.STUCK]:      { color: "#8E97B5", word: "Frozen sensor" },
-  [V.BIAS]:       { color: "#FF8A4D", word: "Hidden consumption" },
-  [V.DRIFT]:      { color: "#FFB547", word: "Sensor drifting" },
-  [V.FAULT]:      { color: "#FFB547", word: "Bad connection" },
+  [V.NORMAL]:     { color: "#1F5FBF", word: "In rhythm" },
+  [V.GRID_EVENT]: { color: "#5B4BC4", word: "Real grid event" },
+  [V.FABRICATED]: { color: "#D7263D", word: "Fake readings" },
+  [V.REPLAY]:     { color: "#D7263D", word: "Old readings re-sent" },
+  [V.STUCK]:      { color: "#7A8091", word: "Frozen sensor" },
+  [V.BIAS]:       { color: "#E2552B", word: "Hidden consumption" },
+  [V.DRIFT]:      { color: "#D98E04", word: "Sensor drifting" },
+  [V.FAULT]:      { color: "#D98E04", word: "Bad connection" },
 };
 
 const pct = x => `${Math.round(Math.max(0, x) * 100)}%`;

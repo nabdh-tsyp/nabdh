@@ -1,5 +1,6 @@
-// The 3D stage: a whitewashed Tunisian street at dusk (house = patient, ring on the
-// ground = its heartbeat) and a Tunisia map for the multi-city view.
+// The 3D stage: a daylight scale model of a whitewashed Tunisian street (house = patient,
+// thin ink ring on the ground = its heartbeat) and a Tunisia relief map for the city view.
+// No neon, no glow: colour appears only where something is wrong.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
@@ -9,8 +10,8 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { N, PV_HOUSES } from "./sim.js";
 
 const C = {
-  plaster: 0xeee7da, plasterShade: 0xd9cfbf, door: 0x1f5fbf, window: 0xffc97a,
-  ground: 0x0b1030, road: 0x161c3d, metal: 0x2a3050, ok: 0x4be38a, cable: 0x7fe7ff,
+  plaster: 0xf6f2ea, plasterShade: 0xe9e2d6, door: 0x1f5fbf, glass: 0x2b3d5c,
+  ground: 0xe2cfa9, road: 0xb8ad9c, metal: 0x8b8f99, ok: 0x1f5fbf, ink: 0x2b2f3a,
 };
 export const houseX = j => -27.5 + Math.floor(j / 2) * 5;
 export const houseZ = j => (j % 2 === 0 ? -6.2 : 6.2);
@@ -19,14 +20,14 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // flowing light along a tube: used for the main cable, the service drops and the city links
 function flowMaterial(color, speed = 1, dash = 18) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
-    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(color) },
+    transparent: true, depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uColor: { value: new THREE.Color(color) }, uInk: { value: new THREE.Color(0x2b2f3a) },
                 uSpeed: { value: speed }, uDash: { value: dash }, uGlow: { value: 1 } },
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
-    fragmentShader: `uniform float uTime, uSpeed, uDash, uGlow; uniform vec3 uColor; varying vec2 vUv;
+    fragmentShader: `uniform float uTime, uSpeed, uDash, uGlow; uniform vec3 uColor, uInk; varying vec2 vUv;
       void main(){ float p = fract(vUv.x * uDash - uTime * uSpeed);
-        float pulse = smoothstep(0.0, 0.15, p) * (1.0 - smoothstep(0.15, 0.55, p));
-        float base = 0.22; gl_FragColor = vec4(uColor * (base + 1.6 * pulse) * uGlow, (base + pulse) * 0.9); }`,
+        float pulse = smoothstep(0.0, 0.08, p) * (1.0 - smoothstep(0.08, 0.3, p));
+        gl_FragColor = vec4(mix(uInk, uColor, pulse), 0.9); }`,
   });
 }
 
@@ -34,14 +35,14 @@ function skyDome() {
   const geo = new THREE.SphereGeometry(400, 48, 24);
   const mat = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false,
-    uniforms: { top: { value: new THREE.Color(0x0a0f2b) }, mid: { value: new THREE.Color(0x1b2350) },
-                horizon: { value: new THREE.Color(0x6b3f6e) }, glow: { value: new THREE.Color(0xe88a5a) } },
+    uniforms: { top: { value: new THREE.Color(0x9fb4c4) }, mid: { value: new THREE.Color(0xc9d4dc) },
+                horizon: { value: new THREE.Color(0xdcdedc) }, glow: { value: new THREE.Color(0xffffff) } },
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
     fragmentShader: `uniform vec3 top, mid, horizon, glow; varying vec3 vP;
       void main(){ float h = vP.y; vec3 c = mix(mid, top, smoothstep(0.05, 0.6, h));
         c = mix(horizon, c, smoothstep(-0.02, 0.16, h));
         float west = smoothstep(0.2, 1.0, -vP.x) * (1.0 - smoothstep(0.0, 0.12, abs(h - 0.02)));
-        c += glow * west * 0.35; gl_FragColor = vec4(c, 1.); }`,
+        c += glow * west * 0.05; gl_FragColor = vec4(c, 1.); }`,
   });
   return new THREE.Mesh(geo, mat);
 }
@@ -58,14 +59,14 @@ function stars(count = 900) {
 
 function groundMaterial() {
   return new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uWave: { value: -1 }, uWaveColor: { value: new THREE.Color(0x9a9bff) },
+    uniforms: { uTime: { value: 0 }, uWave: { value: -1 }, uWaveColor: { value: new THREE.Color(0x5b4bc4) },
                 uBase: { value: new THREE.Color(C.ground) } },
     vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
     fragmentShader: `uniform float uTime, uWave; uniform vec3 uWaveColor, uBase; varying vec3 vW;
-      void main(){ float d = length(vW.xz); vec3 c = uBase * (1.15 - smoothstep(10., 140., d) * 0.85);
-        vec2 g = abs(fract(vW.xz / 5.0) - 0.5); float line = 1.0 - smoothstep(0.0, 0.03, min(g.x, g.y));
-        c += vec3(0.05, 0.06, 0.13) * line * 0.45 * (1.0 - smoothstep(14., 48., d));
-        if (uWave > 0.0) { float r = abs((vW.x + 140.0) - uWave); c += uWaveColor * exp(-r * r / 18.0) * 1.4; }
+      void main(){ float d = length(vW.xz); vec3 c = uBase * (1.0 - smoothstep(20., 60., d) * 0.08);
+        vec2 g = abs(fract(vW.xz / vec2(5.0, 6.2)) - 0.5); float line = 1.0 - smoothstep(0.0, 0.012, min(g.x, g.y));
+        c -= vec3(0.05, 0.05, 0.04) * line * (1.0 - smoothstep(18., 40., d));
+        if (uWave > 0.0) { float r = abs((vW.x + 140.0) - uWave); c = mix(c, uWaveColor, exp(-r * r / 10.0) * 0.55); }
         gl_FragColor = vec4(c, 1.); }`,
   });
 }
@@ -74,7 +75,7 @@ function makeHouse(j) {
   const g = new THREE.Group();
   const rnd = (k) => { const x = Math.sin(j * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
   const w = 3.0 + rnd(1) * 0.7, d = 3.0 + rnd(2) * 0.6, h = 2.3 + rnd(3) * 1.6;
-  const wall = new THREE.MeshStandardMaterial({ color: C.plaster, roughness: 0.92, metalness: 0, emissive: 0x2a2236 });
+  const wall = new THREE.MeshStandardMaterial({ color: C.plaster, roughness: 0.95, metalness: 0, emissive: 0x000000 });
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), wall);
   body.position.y = h / 2; body.castShadow = body.receiveShadow = true;
   body.userData.house = j; g.add(body);
@@ -83,9 +84,9 @@ function makeHouse(j) {
   parapet.position.y = h + 0.11; parapet.userData.house = j; g.add(parapet);
   const face = j % 2 === 0 ? 1 : -1;                       // side facing the street
   const door = new THREE.Mesh(new THREE.BoxGeometry(0.75, 1.45, 0.08),
-    new THREE.MeshStandardMaterial({ color: C.door, roughness: 0.6, emissive: C.door, emissiveIntensity: 0.12 }));
+    new THREE.MeshStandardMaterial({ color: C.door, roughness: 0.55 }));
   door.position.set(-w * 0.18, 0.73, face * (d / 2 + 0.03)); g.add(door);
-  const winMat = new THREE.MeshStandardMaterial({ color: 0x2a2015, emissive: C.window, emissiveIntensity: 1.1 + rnd(4) * 0.8 });
+  const winMat = new THREE.MeshStandardMaterial({ color: C.glass, roughness: 0.2, metalness: 0.3, emissive: 0xffd9a0, emissiveIntensity: 0 });
   for (const dx of [w * 0.22]) {
     const win = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.62), winMat);
     win.position.set(dx, h * 0.6, face * (d / 2 + 0.02)); if (face < 0) win.rotation.y = Math.PI; g.add(win);
@@ -98,7 +99,7 @@ function makeHouse(j) {
   }
   if (PV_HOUSES.includes(j)) {                               // rooftop solar (PROSOL)
     const pv = new THREE.Mesh(new THREE.BoxGeometry(w * 0.7, 0.06, d * 0.5),
-      new THREE.MeshStandardMaterial({ color: 0x1b3a8c, roughness: 0.25, metalness: 0.6, emissive: 0x2244aa, emissiveIntensity: 0.35 }));
+      new THREE.MeshStandardMaterial({ color: 0x23355e, roughness: 0.3, metalness: 0.5 }));
     pv.position.set(w * 0.08, h + 0.55, -face * 0.25); pv.rotation.x = -face * 0.42; g.add(pv);
   }
   g.position.set(houseX(j), 0, houseZ(j));
@@ -113,7 +114,7 @@ export class Stage {
     this.quality = 2; this.dpr = Math.min(devicePixelRatio, 1.5);
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.2;
+    this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1200);
@@ -133,6 +134,7 @@ export class Stage {
     const bloomSize = this.bloom.setSize.bind(this.bloom);
     this.bloom.setSize = (w, h) => bloomSize(Math.max(1, Math.round(w * this.bloomScale)), Math.max(1, Math.round(h * this.bloomScale)));
     this.bloomScale = 0.5;
+    this.bloom.enabled = false;
     this.composer.addPass(this.renderPass); this.composer.addPass(this.bloom); this.composer.addPass(new OutputPass());
     this.ray = new THREE.Raycaster();
     this.tween = null; this.shake = 0;
@@ -145,7 +147,7 @@ export class Stage {
     this.dpr = q === 2 ? Math.min(devicePixelRatio, 1.5) : q === 1 ? 1 : 0.75;
     this.renderer.setPixelRatio(this.dpr);
     this.bloomScale = q === 2 ? 0.5 : 0.35;
-    this.bloom.enabled = q > 0;
+    this.bloom.enabled = false;
     if (this.renderer.shadowMap.enabled !== (q === 2)) {
       this.renderer.shadowMap.enabled = q === 2;
       for (const sc of [this.street, this.tunisia]) sc.traverse(o => { if (o.material) o.material.needsUpdate = true; });
@@ -162,23 +164,27 @@ export class Stage {
   // ---------------- street ----------------
   buildStreet() {
     const s = this.street = new THREE.Scene();
-    s.fog = new THREE.FogExp2(0x12183a, 0.0075);
-    s.add(skyDome(), stars());
-    s.add(new THREE.HemisphereLight(0xa9b6ff, 0x3a2440, 1.05));
-    const moon = new THREE.DirectionalLight(0xc9d3ff, 1.15);
-    moon.position.set(-40, 60, 30); moon.castShadow = true;
-    Object.assign(moon.shadow.camera, { left: -50, right: 50, top: 30, bottom: -30, far: 160 });
+    s.fog = new THREE.FogExp2(0xc9d2d8, 0.0035);
+    s.add(skyDome());
+    s.add(new THREE.HemisphereLight(0xf4f7ff, 0xb8a27c, 0.95));
+    const moon = new THREE.DirectionalLight(0xfff0da, 3.1);
+    moon.position.set(-30, 46, 34); moon.castShadow = true;
+    Object.assign(moon.shadow.camera, { left: -55, right: 55, top: 34, bottom: -34, far: 170 });
+    moon.shadow.radius = 3;
     moon.shadow.mapSize.set(2048, 2048); moon.shadow.bias = -0.0005; s.add(moon);
-    const sunset = new THREE.DirectionalLight(0xffa070, 0.9); sunset.position.set(-80, 14, 20); s.add(sunset);
-    // warm light spilling from doors and windows onto the street
-    for (let x = -26; x <= 30; x += 14) { const l = new THREE.PointLight(0xffb070, 18, 16, 1.6); l.position.set(x, 2.2, 0); s.add(l); }
+    const fill = new THREE.DirectionalLight(0xdde8ff, 0.45); fill.position.set(40, 20, -30); s.add(fill);
 
+    // the street is a scale model standing on a plinth, on a studio floor
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: 0xc6ced4, roughness: 1 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -2.4; floor.receiveShadow = true; s.add(floor);
+    const plinth = new THREE.Mesh(new THREE.BoxGeometry(86, 2.4, 40), new THREE.MeshStandardMaterial({ color: 0xcdbd9f, roughness: 0.9 }));
+    plinth.position.set(-3, -1.21, 0); plinth.receiveShadow = plinth.castShadow = true; s.add(plinth);
     this.groundMat = groundMaterial();
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), this.groundMat);
-    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; s.add(ground);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(86, 40), this.groundMat);
+    ground.rotation.x = -Math.PI / 2; ground.position.x = -3; ground.receiveShadow = true; s.add(ground);
     const road = new THREE.Mesh(new THREE.PlaneGeometry(78, 5.2), new THREE.MeshStandardMaterial({ color: C.road, roughness: 0.9 }));
     road.rotation.x = -Math.PI / 2; road.position.set(-3, 0.02, 0); road.receiveShadow = true; s.add(road);
-    const dashMat = new THREE.MeshBasicMaterial({ color: 0x3a4270 });
+    const dashMat = new THREE.MeshBasicMaterial({ color: 0xf3efe7 });
     for (let x = -40; x < 36; x += 4) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.14), dashMat); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.03, 0); s.add(m); }
 
     // transformer: where the street's power comes from, and where the energy balance is checked
@@ -186,13 +192,13 @@ export class Stage {
     const metal = new THREE.MeshStandardMaterial({ color: C.metal, roughness: 0.45, metalness: 0.7 });
     const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.6, 2.6), metal); body.position.y = 1.8; body.castShadow = true; tx.add(body);
     for (let k = -2; k <= 2; k++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 2.9), metal); fin.position.set(k * 0.5, 1.7, 0); tx.add(fin); }
-    this.txLight = new THREE.Mesh(new THREE.SphereGeometry(0.35, 20, 12), new THREE.MeshBasicMaterial({ color: C.cable }));
+    this.txLight = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 12), new THREE.MeshBasicMaterial({ color: C.ok }));
     this.txLight.position.y = 4.1; tx.add(this.txLight);
     tx.position.set(-36, 0, 0); s.add(tx);
     this.txLabel = new THREE.Vector3(-36, 6.4, 0);
 
     // poles and the main cable sagging between them
-    const poleMat = new THREE.MeshStandardMaterial({ color: 0x3b3550, roughness: 0.8 });
+    const poleMat = new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.9 });
     const pts = [new THREE.Vector3(-36, 4.1, 0)];
     for (let k = 0; k < 13; k++) {
       const x = -30 + k * 5;
@@ -201,37 +207,36 @@ export class Stage {
       pts.push(new THREE.Vector3(x - 2.5, 4.55, 0), new THREE.Vector3(x, 5.0, 0));
     }
     this.cableCurve = new THREE.CatmullRomCurve3(pts);
-    this.cableMat = flowMaterial(C.cable, 0.9, 26);
-    s.add(new THREE.Mesh(new THREE.TubeGeometry(this.cableCurve, 400, 0.07, 6), this.cableMat));
+    this.cableMat = flowMaterial(C.ok, 0.9, 26);
+    s.add(new THREE.Mesh(new THREE.TubeGeometry(this.cableCurve, 400, 0.05, 6), this.cableMat));
 
     this.houses = []; this.pickables = [];
-    this.rippleGeo = new THREE.RingGeometry(0.92, 1.0, 64);
+    this.rippleGeo = new THREE.RingGeometry(0.975, 1.0, 96);
     for (let j = 0; j < N; j++) {
       const g = makeHouse(j); s.add(g);
       const u = g.userData;
       const color = new THREE.Color(C.ok);
-      const halo = new THREE.Mesh(new THREE.RingGeometry(2.55, 2.7, 72),
-        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, blending: THREE.AdditiveBlending, depthWrite: false }));
+      const halo = new THREE.Mesh(new THREE.RingGeometry(2.62, 2.7, 96),
+        new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.6, depthWrite: false }));
       halo.rotation.x = -Math.PI / 2; halo.position.set(houseX(j), 0.06, houseZ(j)); s.add(halo);
       const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 10), new THREE.MeshBasicMaterial({ color }));
       beacon.position.set(houseX(j), u.h + 1.3, houseZ(j)); s.add(beacon);
-      const column = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1.6, 26, 24, 1, true),
-        new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+      const column = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.1, 14, 32, 1, true),
+        new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide,
           uniforms: { uColor: { value: color.clone() }, uOn: { value: 0 }, uTime: { value: 0 } },
           vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,
           fragmentShader: `uniform vec3 uColor; uniform float uOn, uTime; varying vec2 vUv;
-            void main(){ float a = pow(1.0 - vUv.y, 2.2) * uOn * (0.55 + 0.25 * sin(uTime * 5.0 + vUv.y * 12.0));
-              gl_FragColor = vec4(uColor * a * 1.6, a); }` }));
-      column.position.set(houseX(j), 13, houseZ(j)); s.add(column);
+            void main(){ float a = pow(1.0 - vUv.y, 3.0) * uOn * (0.28 + 0.07 * sin(uTime * 4.0));
+              gl_FragColor = vec4(uColor, a); }` }));
+      column.position.set(houseX(j), 7, houseZ(j)); s.add(column);
       // the house's own wire from the street cable
       const attach = this.cableCurve.getPointAt((houseX(j) + 36) / 72).clone();
       const roof = new THREE.Vector3(houseX(j), u.h + 0.1, houseZ(j) - Math.sign(houseZ(j)) * (u.d / 2));
       const mid = attach.clone().lerp(roof, 0.5); mid.y -= 0.45;
-      const dropMat = flowMaterial(C.cable, 1.4, 4);
+      const dropMat = flowMaterial(C.ok, 1.4, 4);
       s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(attach, mid, roof), 24, 0.035, 5), dropMat));
       const ripples = [0, 1, 2, 3].map(() => {
-        const m = new THREE.Mesh(this.rippleGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0,
-          blending: THREE.AdditiveBlending, depthWrite: false }));
+        const m = new THREE.Mesh(this.rippleGeo, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0, depthWrite: false }));
         m.rotation.x = -Math.PI / 2; m.position.set(houseX(j), 0.07, houseZ(j)); m.userData.age = 9; s.add(m); return m;
       });
       this.pickables.push(u.body);
@@ -240,8 +245,8 @@ export class Stage {
     }
 
     // sparks pool (loose connection) and the "missing energy" leak at the transformer
-    this.sparks = this.particles(s, 500, 0xffc070, 0.16);
-    this.leak = this.particles(s, 400, 0xff8a4d, 0.22);
+    this.sparks = this.particles(s, 500, 0xf08a00, 0.14);
+    this.leak = this.particles(s, 400, 0xe2552b, 0.2);
     this.leakRate = 0;
   }
 
@@ -249,8 +254,7 @@ export class Stage {
     const geo = new THREE.BufferGeometry();
     const pos = new Float32Array(n * 3).fill(-999);
     geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.95,
-      blending: THREE.AdditiveBlending, depthWrite: false }));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color, size, transparent: true, opacity: 0.95, depthWrite: false }));
     pts.frustumCulled = false; scene.add(pts);
     return { pts, pos, vel: new Float32Array(n * 3), life: new Float32Array(n), n, next: 0 };
   }
@@ -275,13 +279,13 @@ export class Stage {
   // ---------------- Tunisia ----------------
   buildTunisia() {
     const s = this.tunisia = new THREE.Scene();
-    s.fog = new THREE.FogExp2(0x0b1030, 0.004);
-    s.add(skyDome(), stars());
-    s.add(new THREE.HemisphereLight(0x8fa3ff, 0x101030, 0.8));
-    const key = new THREE.DirectionalLight(0xffffff, 0.6); key.position.set(-20, 40, 30); s.add(key);
+    s.fog = new THREE.FogExp2(0xe3e6e6, 0.0035);
+    s.add(skyDome());
+    s.add(new THREE.HemisphereLight(0xffffff, 0xcbb894, 1.3));
+    const key = new THREE.DirectionalLight(0xfff3e2, 1.8); key.position.set(-20, 40, 30); s.add(key);
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), groundMaterial());
     sea.rotation.x = -Math.PI / 2; sea.position.y = -0.4; s.add(sea); this.seaMat = sea.material;
-    sea.material.uniforms.uBase.value = new THREE.Color(0x0a1238);
+    sea.material.uniforms.uBase.value = new THREE.Color(0xc7d8e4);
     const K = 9, toXZ = (lon, lat) => new THREE.Vector2((lon - 9.6) * K, -(lat - 34.0) * K);
     const outline = [[8.6, 36.95], [9.2, 37.25], [9.87, 37.33], [10.25, 37.15], [10.35, 36.9], [11.05, 37.08], [10.95, 36.75],
       [10.55, 36.42], [10.5, 36.15], [10.64, 35.83], [10.95, 35.65], [11.06, 35.4], [11.13, 35.2], [10.8, 34.85],
@@ -290,22 +294,22 @@ export class Stage {
       [7.8, 33.9], [8.25, 34.6], [8.3, 35.1], [8.4, 35.7], [8.3, 36.3], [8.45, 36.75]];
     const shape = new THREE.Shape(outline.map(([a, b]) => { const v = toXZ(a, b); return new THREE.Vector2(v.x, -v.y); }));
     const land = new THREE.Mesh(new THREE.ExtrudeGeometry(shape, { depth: 1.2, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.25, bevelSegments: 3 }),
-      new THREE.MeshStandardMaterial({ color: 0x1c2552, roughness: 0.85, metalness: 0.1, emissive: 0x0d1538 }));
+      new THREE.MeshStandardMaterial({ color: 0xeadfcb, roughness: 0.95 }));
     land.rotation.x = -Math.PI / 2; s.add(land);
     const edge = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(outline.map(([a, b]) => { const v = toXZ(a, b); return new THREE.Vector3(v.x, 1.5, v.y); })),
-      new THREE.LineBasicMaterial({ color: 0x7fe7ff, transparent: true, opacity: 0.55 }));
+      new THREE.LineBasicMaterial({ color: 0x2b2f3a, transparent: true, opacity: 0.6 }));
     s.add(edge);
     const cities = [["Bizerte", 9.87, 37.27], ["Tunis", 10.18, 36.8], ["Sousse", 10.64, 35.83], ["Sfax", 10.76, 34.74], ["Gabès", 10.1, 33.88]];
     this.cities = cities.map(([name, lon, lat]) => {
       const p = toXZ(lon, lat);
       const pos = new THREE.Vector3(p.x, 1.5, p.y);
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.5, 3, 16), new THREE.MeshBasicMaterial({ color: C.ok }));
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 3, 20), new THREE.MeshStandardMaterial({ color: C.ok, roughness: 0.5 }));
       tower.position.copy(pos).add(new THREE.Vector3(0, 1.5, 0)); s.add(tower);
-      const halo = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.8, 64), new THREE.MeshBasicMaterial({ color: C.ok, transparent: true, opacity: 0.7,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      const halo = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.8, 72), new THREE.MeshBasicMaterial({ color: C.ok, transparent: true, opacity: 0.8,
+        depthWrite: false, side: THREE.DoubleSide }));
       halo.rotation.x = -Math.PI / 2; halo.position.copy(pos).add(new THREE.Vector3(0, 0.05, 0)); s.add(halo);
       const ripples = [0, 1, 2].map(() => { const m = new THREE.Mesh(this.rippleGeo, new THREE.MeshBasicMaterial({ color: C.ok, transparent: true, opacity: 0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.copy(pos); m.userData.age = 9; s.add(m); return m; });
+        depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.copy(pos); m.userData.age = 9; s.add(m); return m; });
       return { name, pos, tower, halo, ripples, color: new THREE.Color(C.ok), target: new THREE.Color(C.ok), label: pos.clone().add(new THREE.Vector3(0, 4.3, 0)) };
     });
     // heartbeat-sharing links between neighbouring cities
@@ -313,11 +317,11 @@ export class Stage {
     for (let k = 0; k < this.cities.length - 1; k++) {
       const a = this.cities[k].pos, b = this.cities[k + 1].pos;
       const mid = a.clone().lerp(b, 0.5); mid.y += 5;
-      const mat = flowMaterial(0x9a9bff, 0.7, 6); this.linkMats.push(mat);
+      const mat = flowMaterial(0x5b4bc4, 0.7, 6); this.linkMats.push(mat);
       s.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 40, 0.09, 6), mat));
     }
     // the shared synchronous grid continues west, into Algeria and on to Europe
-    const westMat = flowMaterial(0xe88a5a, 0.5, 10); this.linkMats.push(westMat);
+    const westMat = flowMaterial(0x5b4bc4, 0.5, 10); this.linkMats.push(westMat);
     const w0 = toXZ(10.18, 36.8), w1 = toXZ(6.2, 36.2);
     const a = new THREE.Vector3(w0.x, 1.5, w0.y), b = new THREE.Vector3(w1.x, 1.5, w1.y);
     const m2 = a.clone().lerp(b, 0.5); m2.y += 7;
@@ -350,7 +354,7 @@ export class Stage {
   setLeak(kw) { this.leakRate = Math.max(0, kw); }
   shockwave() { this.waveT = 0; this.shake = reduced ? 0 : 0.6; }
   setLoad(kw) { this.cableMat.uniforms.uSpeed.value = 0.5 + kw / 30; }
-  setDim(x) { for (const h of this.houses) h.u.winMat.emissiveIntensity = (1.2) * x; }
+  setDim(x) { this.dim = x; }
   flyTo(j) {
     if (this.view !== "street") return;
     const x = houseX(j), z = houseZ(j);
@@ -400,13 +404,13 @@ export class Stage {
       h.dropMat.uniforms.uSpeed.value = h.frozen ? 0 : 1.4;
       const pulse = h.frozen ? 0 : h.wobble;
       h.halo.scale.setScalar(1 + 0.06 * pulse + (h.hover ? 0.08 : 0));
-      h.halo.material.opacity = h.frozen ? 0.25 : 0.5 + 0.2 * Math.abs(pulse) + (h.checking ? 0.3 * (0.5 + 0.5 * Math.sin(t * 9)) : 0);
+      h.halo.material.opacity = h.frozen ? 0.3 : (h.alarm ? 0.9 : 0.35) + 0.15 * Math.abs(pulse) + (h.checking ? 0.4 * (0.5 + 0.5 * Math.sin(t * 9)) : 0);
       h.beacon.scale.setScalar(1 + 0.4 * Math.abs(pulse) + (h.alarm ? 0.6 + 0.3 * Math.sin(t * 8) : 0));
       const col = h.column.material.uniforms; col.uTime.value = t; col.uOn.value += ((h.alarm ? 1 : 0) - col.uOn.value) * 0.06;
-      if (h.alarm || h.hover) h.u.wall.emissive.copy(h.color).multiplyScalar(h.alarm ? 0.18 + 0.08 * Math.sin(t * 6) : 0.12); else h.u.wall.emissive.setHex(0x2a2236);
+      if (h.alarm || h.hover) h.u.wall.emissive.copy(h.color).multiplyScalar(h.alarm ? 0.2 + 0.06 * Math.sin(t * 4) : 0.06); else h.u.wall.emissive.setHex(0x000000);
       for (const r of h.ripples) {
         const a = r.userData.age += dt * 0.9; if (a > 1) { r.material.opacity = 0; continue; }
-        r.scale.setScalar(2.6 + a * 6 * r.userData.k); r.material.opacity = (1 - a) ** 2 * 0.85; r.material.color.copy(h.color);
+        r.scale.setScalar(2.7 + a * 1.6 * r.userData.k); r.material.opacity = (1 - a) ** 2 * 0.7; r.material.color.copy(h.color);
       }
     }
     for (const c of this.cities || []) {
