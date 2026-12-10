@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NABDH Live</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<canvas id="stage" aria-label="3D view of a street with 24 homes and their heartbeats"></canvas>
+<div id="labels" aria-hidden="true"></div>
+
+<header class="top">
+  <div class="brand">
+    <svg class="brand-mark" viewBox="0 0 64 24" aria-hidden="true"><path d="M1 13h14l4-9 6 17 5-12 3 4h30"/></svg>
+    <div>
+      <h1>NABDH</h1>
+      <p id="status" role="status">Listening to the street…</p>
+    </div>
+  </div>
+  <nav class="views" aria-label="View">
+    <button id="view-street" class="on" aria-pressed="true">One street in Sfax</button>
+    <button id="view-tunisia" aria-pressed="false">Five cities</button>
+  </nav>
+  <div class="tools">
+    <button id="btn-story">How it works</button>
+    <button id="btn-sound" aria-pressed="false" title="Hear the grid's heartbeat">Sound off</button>
+    <button id="btn-pause" aria-pressed="false">Pause</button>
+  </div>
+</header>
+
+<aside class="rail" id="rail" aria-label="Attacks">
+  <section id="rail-street">
+    <h2>Attack a meter</h2>
+    <p class="hint">Pick one, then click a house. NABDH is not told.</p>
+    <button class="atk" data-atk="fake"><i></i><span><b>Fake the data</b><small>Send numbers that look normal</small></span></button>
+    <button class="atk" data-atk="replay"><i></i><span><b>Replay old data</b><small>Re-send real readings from earlier</small></span></button>
+    <button class="atk" data-atk="freeze"><i></i><span><b>Freeze the sensor</b><small>The reading stops changing</small></span></button>
+    <button class="atk" data-atk="steal"><i></i><span><b>Steal power</b><small>Report only 30% of what is used</small></span></button>
+    <button class="atk" data-atk="drift"><i></i><span><b>Drift the sensor</b><small>Voltage reading slowly creeps up</small></span></button>
+    <button class="atk" data-atk="forger"><i></i><span><b>Smart forger</b><small>Fake data that copies the public heartbeat</small></span></button>
+    <h2>Break something real</h2>
+    <button class="atk" data-atk="loose"><i></i><span><b>Loose connection</b><small>A wire overheats and sparks</small></span></button>
+    <h2>The whole grid</h2>
+    <button class="atk grid" data-grid="trip"><i></i><span><b>Trip a power plant</b><small>Real event, every home feels it</small></span></button>
+    <button class="atk grid" data-grid="sag"><i></i><span><b>Voltage dip</b><small>Real dip on the whole street</small></span></button>
+    <button class="heal" id="heal">Heal everything</button>
+  </section>
+  <section id="rail-tunisia" hidden>
+    <h2>Five cities, one heartbeat</h2>
+    <p class="hint">Every city runs NABDH. They share the grid's heartbeat and attack patterns, never what a family consumes.</p>
+    <button class="atk grid" data-city="trip"><i></i><span><b>Trip a power plant</b><small>Do all cities feel it at once?</small></span></button>
+    <button class="atk" data-city="campaign"><i></i><span><b>Replay attack on 3 cities</b><small>The same hacker, three places</small></span></button>
+    <button class="heal" id="heal-cities">Heal everything</button>
+    <div class="legend">
+      <p><span class="dot share"></span>Shared: heartbeat, alarms, attack patterns</p>
+      <p><span class="dot local"></span>Stays home: each family's consumption</p>
+      <p class="fine">Sfax is the live street. The other four cities are simulated for this demo.</p>
+    </div>
+  </section>
+</aside>
+
+<aside class="alarms" aria-label="What NABDH sees">
+  <h2>What NABDH sees</h2>
+  <div id="cards" aria-live="polite"></div>
+  <div id="calm" class="calm">No problems. Every home follows the grid's heartbeat.</div>
+</aside>
+
+<div id="banner" class="banner" hidden></div>
+<div id="toast" class="toast" role="status" hidden></div>
+
+<footer class="monitor" aria-label="Heartbeat monitor">
+  <div class="who">
+    <p class="who-name" id="mon-name">House 7</p>
+    <p class="who-state" id="mon-state">In rhythm</p>
+    <p class="who-vals" id="mon-vals"></p>
+  </div>
+  <div class="ecg">
+    <canvas id="ecg"></canvas>
+    <p class="ecg-key"><span class="k-ref"></span>The grid's heartbeat <span class="k-me"></span><b id="mon-short">This home</b></p>
+  </div>
+  <div class="match">
+    <p class="big" id="mon-match">—</p>
+    <p>follows the grid's heartbeat</p>
+    <p class="mid" id="mon-volt">—</p>
+    <p>follows the street's voltage</p>
+  </div>
+  <div class="ledger">
+    <p class="ledger-title">Decision log</p>
+    <p id="log-count">0 decisions</p>
+    <p id="log-state" class="intact">Every entry is sealed</p>
+    <button id="btn-tamper">Try to edit an old entry</button>
+  </div>
+</footer>
+
+<div id="story" class="story" role="dialog" aria-modal="false" aria-labelledby="story-title" hidden>
+  <p class="story-step" id="story-step"></p>
+  <h2 id="story-title"></h2>
+  <p id="story-body"></p>
+  <div class="story-nav">
+    <button id="story-skip" class="quiet">Skip</button>
+    <span class="grow"></span>
+    <button id="story-back" class="quiet">Back</button>
+    <button id="story-next" class="primary">Next</button>
+  </div>
+</div>
+
+<div id="veil" class="veil"><p>Listening to the street for 20 minutes…</p></div>
+<script>/*__JS__*/</script>
+</body>
+</html>
