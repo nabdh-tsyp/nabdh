@@ -73,6 +73,12 @@ docs/             project proposal (Markdown + PDF), governance and noosphere de
 tests/            physics and guarantee checks (pytest)
 ```
 
+## Try it live: attack the grid yourself
+
+Open [`app/dist/nabdh-live.html`](app/dist/nabdh-live.html) in any browser (download it, then
+double-click; it works offline). Pick an attack, click a house, and watch NABDH catch it. See
+[`app/README.md`](app/README.md).
+
 ## Quick look without installing anything
 
 Open [`notebooks/NABDH_demo.ipynb`](notebooks/NABDH_demo.ipynb) on GitHub. It runs the whole
