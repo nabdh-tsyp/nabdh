@@ -15,6 +15,9 @@ h2, p, ol { margin: 0; }
 [hidden] { display: none !important; }
 
 #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+/* lens vignette, drawn by the browser for free instead of a full-screen 3D pass */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(40, 46, 58, .28) 100%); }
 #stage.picking { cursor: crosshair; }
 
 /* masthead: the name, and one sentence about the street right now */

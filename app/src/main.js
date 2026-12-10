@@ -53,7 +53,7 @@ function simStep() {
   stage.setLeak(det.feeder.gap || 0);
   for (let j = 0; j < N; j++) {
     const st = det.state[j];
-    stage.setHouse(j, LOOK[st.v].color, { alarm: st.v !== V.NORMAL && st.v !== V.GRID_EVENT, frozen: st.v === V.STUCK, checking: st.checking });
+    stage.setHouse(j, LOOK[st.v].color, { alarm: st.v !== V.NORMAL && st.v !== V.GRID_EVENT, frozen: st.v === V.STUCK, checking: st.checking, verdict: st.v });
   }
   status();
 }
@@ -389,4 +389,8 @@ function loop(now) {
 status(); refreshLog();
 requestAnimationFrame(loop);
 window.__nabdh = { stage, det, street, simStep };
-setTimeout(() => { $("#veil").classList.add("gone"); story(0); }, 600);
+stage.intro();
+setTimeout(() => $("#veil").classList.add("gone"), 300);
+setTimeout(() => story(0), 4300);
+// after 25 s without anyone touching it, the camera drifts slowly around the model again
+setInterval(() => { if (performance.now() - ui.lastTouch > 25000 && !stage.tween) stage.controls.autoRotate = true; }, 2000);
