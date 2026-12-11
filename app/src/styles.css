@@ -133,3 +133,34 @@ body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-i
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 body.telling .monitor, body.telling .ledger, body.telling #note, body.telling #leader { visibility: hidden; }
+
+/* the investigation panel: one attack told in four steps */
+.case { position: fixed; right: 24px; top: 84px; width: 410px; max-height: calc(100vh - 190px); overflow-y: auto;
+  background: var(--paper); border-radius: 10px; box-shadow: 0 22px 50px rgba(60, 45, 20, .2); border-top: 5px solid var(--c); z-index: 3; }
+.case header { padding: 16px 20px 6px; position: relative; }
+.case .kicker { font-size: 13px; font-weight: 700; color: var(--c); }
+.case h3 { margin: 2px 0 0; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.case .x { position: absolute; right: 12px; top: 10px; font-size: 22px; color: var(--ink-3); width: 36px; height: 36px; border-radius: 50%; }
+.case .x:hover { background: var(--sand); }
+.steps { list-style: none; counter-reset: s; padding: 4px 20px 18px; margin: 0; display: grid; gap: 14px; }
+.steps li { counter-increment: s; position: relative; padding-left: 36px; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--sand); color: var(--ink); font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+.steps li.now::before { background: var(--c); color: #fff; }
+.steps b { display: block; font-size: 14.5px; font-weight: 750; }
+.steps p { font-size: 14px; color: var(--ink-2); margin-top: 2px; }
+.steps .missed { font-size: 13px; color: var(--ink-3); font-style: italic; }
+.steps canvas { width: 100%; height: 130px; display: block; margin: 8px 0 4px; background: #faf7f1; border-radius: 6px; }
+.steps .metric { font-size: 13.5px; color: var(--ink); font-weight: 600; }
+.steps .wait { color: var(--amber); font-weight: 700; animation: blink .8s ease-in-out infinite alternate; }
+.steps .verdict.done::before { background: var(--v); color: #fff; content: "✓"; }
+.steps .stamp { font-size: 22px; font-weight: 800; color: var(--v); text-transform: none; letter-spacing: -.01em; margin: 2px 0 4px; }
+.steps .facts { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13px; font-weight: 700; color: var(--ink); }
+.steps .then { font-size: 13px; color: var(--ink-3); }
+.steps .decide { display: flex; gap: 8px; margin-top: 10px; }
+.steps .decide button { flex: 1; padding: 10px; border-radius: 6px; font-weight: 700; font-size: 14px; background: var(--sand); }
+.steps .decide .yes { background: var(--ink); color: var(--paper); }
+.steps .done { margin-top: 8px; font-weight: 700; color: var(--blue); }
+.pin.attacked { background: var(--ink); color: var(--paper); }
+.pin.attacked::before { background: var(--paper); }
+body:has(.case:not([hidden])) .caption { opacity: 0 !important; }

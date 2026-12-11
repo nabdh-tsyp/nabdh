@@ -206,6 +206,17 @@ export class Detector {
              meter: diff(this.win(this.m.f, j, n + 1)).map(x => x * 1000) };
   }
   match(j) { const f = this.features[j]; return f ? f : null; }
+
+  // raw series for the investigation panel: what NABDH looks at, second by second
+  series(j, key, n) {
+    if (key === "gap") return Array.from(this.win(this.gap, -1, n));
+    if (key === "twin") return Array.from(this.win(this.m.twin, j, n), x => x + this.offset[j]);
+    if (key === "txp") return Array.from(this.win(this.tx.p, -1, n));
+    return Array.from(this.win(this.m[key], j, n));
+  }
+  metersPower() { let s = 0; for (let j = 0; j < N; j++) s += this.at(this.m.p, this.t, j); return s; }
+  // the grid's heartbeat and the same for any meter, as changes per second (mHz)
+  beat(j, n) { return diff(this.win(j < 0 ? this.tx.f : this.m.f, j, n + 1)).map(x => x * 1000); }
 }
 
 function diff(a) { const o = new Float64Array(a.length - 1); for (let k = 1; k < a.length; k++) o[k - 1] = a[k] - a[k - 1]; return o; }

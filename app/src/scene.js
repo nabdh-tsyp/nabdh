@@ -352,6 +352,12 @@ export class Stage {
     if (h.verdict !== verdict) { h.verdict = verdict; h.since = this.time; }
     h.column.material.uniforms.uColor.value.set(colorHex);
   }
+  // the moment NABDH names a problem: three wide rings burst from the house
+  stamp(j) {
+    const h = this.houses[j];
+    h.ripples.slice(0, 3).forEach((r, i) => { r.userData.age = -i * 0.18; r.userData.k = 5; });
+    h.stampT = this.time;
+  }
   beat(j, strength) {                     // one heartbeat ring from house j
     const h = this.houses[j]; if (h.frozen) return;
     const r = h.ripples.find(m => m.userData.age >= 1) || h.ripples[0];
@@ -471,7 +477,7 @@ export class Stage {
       if (h.alarm || h.hover) h.u.wall.emissive.copy(h.color).multiplyScalar(h.alarm ? 0.2 + 0.06 * Math.sin(t * 4) : 0.06); else h.u.wall.emissive.setHex(0x000000);
       this.effects(h, t, dt);
       for (const r of h.ripples) {
-        const a = r.userData.age += dt * 0.9; r.visible = a <= 1; if (a > 1) continue;
+        const a = r.userData.age += dt * (r.userData.k > 2 ? 0.55 : 0.9); r.visible = a >= 0 && a <= 1; if (a > 1 || a < 0) continue;
         r.scale.setScalar(0.95 + a * 1.5 * r.userData.k); r.material.opacity = (1 - a) ** 2 * 0.8; r.material.color.copy(h.color);
       }
     }

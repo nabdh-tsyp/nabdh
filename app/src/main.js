@@ -4,6 +4,7 @@ import { Street, N, PV_HOUSES, ATTACKS } from "./sim.js";
 import { Detector, V } from "./detector.js";
 import { Stage } from "./scene.js";
 import { LOOK, describe, route, Log } from "./incidents.js";
+import { CaseFile } from "./case.js";
 
 const SPEED = 4;                       // simulated seconds per real second
 const $ = s => document.querySelector(s);
@@ -20,6 +21,7 @@ const stage = new Stage($("#stage"));
 const street = new Street();
 const det = new Detector();
 const log = new Log();
+const caseFile = new CaseFile(document.querySelector("#case"), det, street, SPEED);
 for (let k = 0; k < 1100; k++) { det.ingest(street.step()); if (k === 300) det.finishCalibration(); det.evaluate(); }
 
 const ui = {
@@ -81,9 +83,21 @@ function onChange({ j, from, to }) {
   const upgraded = ui.inc.get(j)?.verdict === V.FABRICATED && to === V.REPLAY;
   ui.inc.set(j, { house: j, verdict: to, conf: st.conf, d, route: route(to, st.conf), decided: null, upgraded });
   seal({ house: j + 1, verdict: to, sure: +st.conf.toFixed(2), route: route(to, st.conf) });
-  caption(d.title + ".", LOOK[to].color);
   ui.selected = j;
-  setFocus({ type: "house", j });
+  stage.stamp(j);
+  if (caseFile.active && caseFile.c.j === j) {
+    const inc = ui.inc.get(j), human = inc.route === "human";
+    caseFile.verdict(j, to, st.conf, d, {
+      who: WHO[inc.route],
+      html: human ? `<p class="then">Until a person decides, the readings are set aside. No bill, no accusation.</p>
+        <div class="decide"><button class="yes">${CONFIRM[to]}</button><button class="no">Not convinced</button></div>` : `<p class="then">${d.act}</p>`,
+      bind: box => {
+        const done = yes => { decide(inc, yes); box.querySelector(".decide")?.replaceWith(Object.assign(document.createElement("p"), { className: "done", textContent: inc.decided })); };
+        box.querySelector(".yes")?.addEventListener("click", () => done(true));
+        box.querySelector(".no")?.addEventListener("click", () => done(false));
+      },
+    });
+  } else { caption(d.title + ".", LOOK[to].color); setFocus({ type: "house", j }); }
   if (performance.now() - ui.lastTouch > 5000) stage.flyTo(j);
 }
 
@@ -92,8 +106,9 @@ function gridEvent(on) {
     const conf = Math.max(...det.state.map(s => (s.v === V.GRID_EVENT ? s.conf : 0)));
     ui.grid = { d: describe(V.GRID_EVENT, {}, 0, det.feeder), conf };
     seal({ house: "all", verdict: "GRID_EVENT", sure: +conf.toFixed(2), route: "ai" });
-    caption("Real event on the whole grid. NABDH trusts the data.", LOOK[V.GRID_EVENT].color);
-    setFocus({ type: "grid" });
+    if (caseFile.active && caseFile.c.def.grid)
+      caseFile.verdict(-1, V.GRID_EVENT, conf, ui.grid.d, { who: WHO.ai, html: `<p class="then">${ui.grid.d.act}</p>` });
+    else { caption("Real event on the whole grid. NABDH trusts the data.", LOOK[V.GRID_EVENT].color); setFocus({ type: "grid" }); }
     stage.overview();
   }
   if (!on && ui.grid && !det.state.some(s => s.v === V.GRID_EVENT)) {
@@ -187,6 +202,7 @@ function drawPins() {
       const st = det.state[j], focused = ui.focus?.type === "house" && ui.focus.j === j;
       const alarm = st.v !== V.NORMAL && st.v !== V.GRID_EVENT;
       if (focused) continue;
+      if (j === ui.attacked && (st.v === V.NORMAL || st.v === V.GRID_EVENT)) { pin(`h${j}`, st.checking ? `House ${j + 1}: attacked, NABDH checking…` : `House ${j + 1}: attacked by you`, stage.houses[j].label, "#1b1f2a", st.checking ? "checking attacked" : "attacked", () => {}); continue; }
       if (alarm || st.checking) pin(`h${j}`, st.checking ? `House ${j + 1}: checking` : `House ${j + 1}`, stage.houses[j].label,
         st.checking ? "#c57f00" : LOOK[st.v].color, st.checking ? "checking" : "", () => { ui.selected = j; setFocus({ type: "house", j }); stage.flyTo(j); });
       else if (j === ui.selected || stage.houses[j].hover) pin(`h${j}`, `House ${j + 1}`, stage.houses[j].label, LOOK[V.NORMAL].color, "quiet", () => {});
@@ -274,6 +290,7 @@ $("#stage").addEventListener("pointerup", e => {
     if (ui.armed === "steal" && PV_HOUSES.includes(j))
       return caption(`House ${j + 1} has solar panels and uses almost nothing from the grid. Pick a house without panels.`, "#c57f00");
     street.startAttack(j, ui.armed);
+    caseFile.start(ui.armed, j); ui.attacked = j; setFocus(null);
     caption(`You gave House ${j + 1} ${SAID[ui.armed]}. NABDH was not told.`, "#1b1f2a");
     ui.selected = j; stage.flyTo(j); arm(null);
   } else { ui.selected = j; stage.flyTo(j); setFocus(ui.inc.has(j) ? { type: "house", j } : null); }
@@ -281,9 +298,10 @@ $("#stage").addEventListener("pointerup", e => {
 document.querySelectorAll(".atk[data-grid]").forEach(b => b.onclick = () => {
   if (b.dataset.grid === "trip") { street.tripPlant(); stage.shockwave(); caption("A power plant just tripped somewhere on the grid.", "#5b4bc4"); }
   else { street.sag(); caption("The voltage dips on the whole street.", "#5b4bc4"); }
+  caseFile.start(b.dataset.grid, -1); setFocus(null);
   stage.overview();
 });
-$("#heal").onclick = () => { street.healAll(); caption("All attacks removed. Watch every home fall back in step.", "#1f5fbf"); };
+$("#heal").onclick = () => { street.healAll(); caseFile.close(); ui.attacked = null; caption("All attacks removed. Watch every home fall back in step.", "#1f5fbf"); };
 
 // ------------------------------------------------------------------ five cities
 setInterval(() => { for (const i of ui.cityAttack) if (Math.random() < 0.5) stage.cityBeat(i); }, 330);
@@ -383,7 +401,7 @@ function loop(now) {
   if (!ui.paused) { ui.simAcc += dt * SPEED; while (ui.simAcc >= 1) { ui.simAcc -= 1; simStep(); } }
   paintCities();
   stage.frame();
-  drawMonitor(); drawPins(); placeNote();
+  drawMonitor(); drawPins(); placeNote(); caseFile.draw();
   requestAnimationFrame(loop);
 }
 status(); refreshLog();
