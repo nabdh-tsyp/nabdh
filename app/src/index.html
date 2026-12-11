@@ -8,6 +8,18 @@
 </head>
 <body>
 <canvas id="stage" aria-label="3D model of a street with 24 homes"></canvas>
+<div id="maphost" class="maphost" hidden>
+  <aside class="legend" aria-label="Map legend">
+    <p class="legend-title">NABDH network, Tunisia</p>
+    <p><span class="sw node-ok"></span>Node in step with the grid</p>
+    <p><span class="sw node-warn"></span>Node with homes that need attention</p>
+    <p><span class="sw node-bad"></span>Node under attack</p>
+    <p><span class="sw node-event"></span>Real grid event, felt everywhere</p>
+    <p><span class="sw line"></span>Shared between nodes: the heartbeat, alarms, attack patterns</p>
+    <p class="local">Stays in each city: what every family consumes</p>
+    <p class="source">Sfax is the live street; the other nodes are simulated. Boundaries: Natural Earth.</p>
+  </aside>
+</div>
 <svg id="leader" aria-hidden="true"><line id="leader-line"/><circle id="leader-dot" r="5"/></svg>
 <div id="pins" aria-hidden="true"></div>
 

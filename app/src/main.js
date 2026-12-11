@@ -5,6 +5,7 @@ import { Detector, V } from "./detector.js";
 import { Stage } from "./scene.js";
 import { LOOK, describe, route, Log } from "./incidents.js";
 import { CaseFile } from "./case.js";
+import { TunisiaMap } from "./map.js";
 
 const SPEED = 4;                       // simulated seconds per real second
 const $ = s => document.querySelector(s);
@@ -21,6 +22,7 @@ const stage = new Stage($("#stage"));
 const street = new Street();
 const det = new Detector();
 const log = new Log();
+const tmap = new TunisiaMap(document.querySelector("#maphost"));
 const caseFile = new CaseFile(document.querySelector("#case"), det, street, SPEED);
 for (let k = 0; k < 1100; k++) { det.ingest(street.step()); if (k === 300) det.finishCalibration(); det.evaluate(); }
 
@@ -47,7 +49,7 @@ function simStep() {
     stage.wobble(j, ui.wob[j]);
     if (fr.truth.rServ[j] > 0.9) stage.spark(j);
   }
-  if (refBeat) { thump(false); stage.cities.forEach((c, i) => { if (!ui.cityAttack.has(i)) stage.cityBeat(i); }); }
+  if (refBeat) { thump(false); for (let i = 0; i < 5; i++) if (!ui.cityAttack.has(i)) tmap.beat(i); }
   const sel = ui.selected;
   if (ui.prevDf[sel] > 3.2 && !refBeat && det.state[sel].v !== V.NORMAL) thump(true);
   let load = 0; for (const p of fr.p) load += p;
@@ -167,17 +169,18 @@ function decide(inc, yes) {
 function anchorOf(f) {
   if (!f) return null;
   if (f.type === "house") return stage.houses[f.j].label;
-  if (f.type === "grid") return stage.view === "street" ? stage.txLabel : stage.westAnchor;
-  if (f.type === "city") return stage.cities[ui.cityNote?.anchor ?? 3].label;
+  if (f.type === "grid") return stage.view === "street" ? stage.txLabel : { screen: tmap.pos(1) };
+  if (f.type === "city") return { screen: tmap.pos(ui.cityNote?.anchor ?? 3) };
 }
 function placeNote() {
   const note = $("#note"), line = $("#leader-line"), dot = $("#leader-dot");
   const a = anchorOf(ui.focus);
   if (note.hidden || !a) { line.setAttribute("opacity", 0); dot.setAttribute("opacity", 0); return; }
-  const p = stage.project(a), W = innerWidth, H = innerHeight, w = note.offsetWidth, h = note.offsetHeight;
-  const right = p.x + 70 + w < W - 24;
-  const x = right ? p.x + 70 : p.x - 70 - w;
-  const y = Math.max(215, Math.min(H - h - 100, p.y - h * 0.35));
+  const p = a.screen ? { ...a.screen, visible: true } : stage.project(a), W = innerWidth, H = innerHeight, w = note.offsetWidth, h = note.offsetHeight;
+  const right = a.screen ? true : p.x + 70 + w < W - 24;
+  // on the map the note sits in the free space on the right, away from the city labels
+  const x = a.screen ? W - w - 28 : right ? p.x + 70 : p.x - 70 - w;
+  const y = a.screen ? Math.max(170, Math.min(H - h - 110, p.y - h * 0.3)) : Math.max(215, Math.min(H - h - 100, p.y - h * 0.35));
   note.style.left = `${x}px`; note.style.top = `${y}px`;
   const ex = right ? x : x + w, ey = Math.max(y + 16, Math.min(y + h - 16, p.y));
   for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2: ex, y2: ey })) line.setAttribute(k, v);
@@ -209,7 +212,6 @@ function drawPins() {
     }
     if (det.feeder.gap > 0.2) pin("tx", `Transformer: ${det.feeder.gap.toFixed(1)} kW unaccounted for`, stage.txLabel, "#e2552b", "", () => {});
   } else {
-    stage.cities.forEach(c => pin(`c${c.name}`, c.name === "Sfax" ? "Sfax (the live street)" : c.name, c.label, `#${c.color.getHexString()}`, "", () => {}));
   }
   for (const el of pins.values()) if (!el.dataset.seen) el.style.display = "none";
 }
@@ -304,28 +306,29 @@ document.querySelectorAll(".atk[data-grid]").forEach(b => b.onclick = () => {
 $("#heal").onclick = () => { street.healAll(); caseFile.close(); ui.attacked = null; caption("All attacks removed. Watch every home fall back in step.", "#1f5fbf"); };
 
 // ------------------------------------------------------------------ five cities
-setInterval(() => { for (const i of ui.cityAttack) if (Math.random() < 0.5) stage.cityBeat(i); }, 330);
+setInterval(() => { for (const i of ui.cityAttack) if (Math.random() < 0.5) tmap.beat(i); }, 330);   // attacked nodes beat out of step
 function paintCities() {
   const worst = det.state.some(s => [V.FABRICATED, V.REPLAY, V.BIAS].includes(s.v)) ? "#d7263d"
     : det.state.some(s => s.v !== V.NORMAL && s.v !== V.GRID_EVENT) ? "#c57f00" : null;
-  stage.cities.forEach((c, i) => {
-    let col = "#1f5fbf";
-    if (c.name === "Sfax" && worst) col = worst;
-    if (ui.cityAttack.has(i)) col = "#d7263d";
-    if (performance.now() < ui.cityEvent) col = "#5b4bc4";
-    stage.setCity(i, col);
-  });
+  const bad = det.state.filter(s => s.v !== V.NORMAL && s.v !== V.GRID_EVENT).length;
+  for (let i = 0; i < 5; i++) {
+    let col = "#1f5fbf", text = i === 3 ? "live street, in step" : "in step";
+    if (i === 3 && worst) { col = worst; text = `live street, ${bad} home${bad > 1 ? "s" : ""} need attention`; }
+    if (ui.cityAttack.has(i)) { col = "#d7263d"; text = "replayed readings found"; }
+    if (performance.now() < ui.cityEvent) { col = "#5b4bc4"; text = "felt the dip, same second"; }
+    tmap.setCity(i, col, text);
+  }
 }
 document.querySelectorAll(".atk[data-city]").forEach(b => b.onclick = () => {
   if (b.dataset.city === "trip") {
-    street.tripPlant(); stage.shockwave(); ui.cityEvent = performance.now() + 9000;
+    street.tripPlant(); tmap.wave(); ui.cityEvent = performance.now() + 9000;
     caption("A power plant tripped on the shared grid. Watch all five cities.", "#5b4bc4");
     setTimeout(() => cityNote({ where: "All five cities", anchor: 1, color: "#5b4bc4", human: false,
       title: "Real event, confirmed by 5 of 5 cities",
       why: "Every city felt the same heartbeat drop at the same second. One city alone could be a local problem. All five together means it is real.",
       act: "Grid operators alerted in every city." }), 2200);
   } else {
-    [0, 2, 4].forEach(i => ui.cityAttack.add(i));
+    [0, 2, 4].forEach(i => ui.cityAttack.add(i)); setTimeout(() => tmap.campaign([0, 2, 4]), 2600);
     caption("Someone replays old readings in Bizerte, Sousse and Gabès.", "#d7263d");
     setTimeout(() => cityNote({ where: "Bizerte, Sousse, Gabès", anchor: 2, color: "#d7263d", human: true,
       title: "One attacker, three cities",
@@ -333,11 +336,14 @@ document.querySelectorAll(".atk[data-city]").forEach(b => b.onclick = () => {
       act: "One security case for the whole network, instead of three separate ones." }), 2600);
   }
 });
-$("#heal-cities").onclick = () => { ui.cityAttack.clear(); ui.cityEvent = 0; street.healAll(); setFocus(null); caption("All five cities are back in step.", "#1f5fbf"); };
+$("#heal-cities").onclick = () => { ui.cityAttack.clear(); tmap.campaign([]); ui.cityEvent = 0; street.healAll(); setFocus(null); caption("All five cities are back in step.", "#1f5fbf"); };
 function cityNote(c) { ui.cityNote = c; seal({ house: "network", verdict: c.title }); caption(c.title + ".", c.color); setFocus({ type: "city" }); }
 $("#view-switch").onclick = () => {
   const toCities = stage.view === "street";
   stage.setView(toCities ? "tunisia" : "street");
+  $("#maphost").hidden = !toCities; $("#stage").style.visibility = toCities ? "hidden" : "";
+  document.body.classList.toggle("cities", toCities);
+  if (toCities) tmap.build();
   $("#view-switch").textContent = toCities ? "Back to the street" : "See five cities";
   $("#dock-street").hidden = toCities; $("#dock-cities").hidden = !toCities;
   arm(null); setFocus(null);
@@ -400,7 +406,7 @@ function loop(now) {
   const dt = Math.min(0.1, (now - last) / 1000); autoQuality(now - last); last = now;
   if (!ui.paused) { ui.simAcc += dt * SPEED; while (ui.simAcc >= 1) { ui.simAcc -= 1; simStep(); } }
   paintCities();
-  stage.frame();
+  if (stage.view === "street") stage.frame(); else tmap.frame();   // only one view renders at a time
   drawMonitor(); drawPins(); placeNote(); caseFile.draw();
   requestAnimationFrame(loop);
 }
