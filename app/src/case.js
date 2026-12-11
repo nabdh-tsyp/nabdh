@@ -87,6 +87,12 @@ export class CaseFile {
     this.el.style.setProperty("--c", def.grid ? EVENT : type === "loose" ? WARN : BAD);
     this.el.innerHTML = `
       <header><p class="kicker">${who}</p><h3>${def.title}</h3><button class="x" aria-label="Close">×</button></header>
+      <ol class="timeline" aria-label="Timeline">
+        <li class="on" data-k="start"><i></i><b>Attack</b><span>0 s</span></li>
+        <li data-k="sus"><i></i><b>Suspicious</b><span>…</span></li>
+        <li data-k="verdict"><i></i><b>Verdict</b><span>…</span></li>
+        <li data-k="decision"><i></i><b>${def.grid ? "Action" : "Decision"}</b><span>…</span></li>
+      </ol>
       <ol class="steps">
         <li><b>What happened</b><p>${def.did(j + 1)}</p></li>
         <li><b>What the readings look like</b><p class="looks"></p><p class="missed">${def.missed}</p></li>
@@ -97,6 +103,35 @@ export class CaseFile {
     this.el.querySelector(".x").onclick = () => this.close();
   }
   close() { this.c = null; this.el.hidden = true; }
+  secs() { return Math.max(1, Math.round((this.det.t - this.c.t0) / this.speed)); }
+  mark(k, text) {
+    const li = this.el.querySelector(`.timeline [data-k="${k}"]`); if (!li || li.classList.contains("on")) return;
+    li.classList.add("on"); li.querySelector("span").textContent = text ?? `${this.secs()} s`;
+  }
+  // the evidence behind a verdict, as checks a person can read in two seconds
+  evidence(j, v) {
+    const f = this.det.features[j] || {}, pc = x => `${Math.round(Math.max(0, x || 0) * 100)}%`;
+    if (this.c.def.grid) {
+      const moved = this.det.state.filter(s => s.v === V.GRID_EVENT).length;
+      return [[true, `${moved} of 24 homes changed at the same second`], [true, "Every meter still follows the heartbeat"], [true, "Energy still adds up at the transformer"]];
+    }
+    const rows = [
+      [(f.fCorr ?? 1) >= 0.45, `Follows the grid's heartbeat (${pc(f.fCorr)})`],
+      [(f.vCorr ?? 1) >= 0.45, `Follows this street's voltage rhythm (${pc(f.vCorr)})`],
+      [(f.frozen ?? 0) < 0.5, "Reading still moves like real electricity"],
+      [Math.abs(f.res ?? 0) <= 0.35, `Voltage where physics predicts (${(f.res ?? 0) >= 0 ? "+" : ""}${(f.res ?? 0).toFixed(1)} V)`],
+      [!(v === V.BIAS), "Energy adds up at the transformer"],
+    ];
+    if (v === V.REPLAY && f.lag) rows.splice(1, 0, [false, `Its heartbeat is ${Math.floor(f.lag / 60)} min ${f.lag % 60} s old`]);
+    return rows;
+  }
+  decided(receipt, choice) {
+    if (!this.c || !receipt) return;
+    this.mark("decision");
+    const box = this.el.querySelector(".verdict");
+    box.querySelector(".then")?.remove();
+    box.insertAdjacentHTML("beforeend", `<div class="receipt"><p><b>${choice}</b>Sealed as decision #${receipt.n}</p><code>${receipt.hash}</code></div>`);
+  }
   // called when the detector changes its verdict for a house (or the whole street)
   verdict(j, v, conf, describe, actions) {
     const c = this.c;
@@ -104,7 +139,9 @@ export class CaseFile {
     if (!c || (c.caught && !(c.caught.v === V.FABRICATED && v === V.REPLAY))) return;
     const mine = c.def.grid ? v === V.GRID_EVENT : j === c.j && v !== V.NORMAL;
     if (!mine) return;
-    const secs = c.caught?.secs ?? Math.max(1, Math.round((this.det.t - c.t0) / this.speed));
+    const secs = c.caught?.secs ?? this.secs();
+    this.mark("sus", `${Math.max(1, secs - 1)} s`); this.mark("verdict", `${secs} s`);
+    if (!actions.html.includes("decide")) this.mark("decision", "auto");
     c.caught = { v, conf, secs };
     const right = c.def.expect.includes(v);
     const box = this.el.querySelector(".verdict");
@@ -112,7 +149,8 @@ export class CaseFile {
     box.innerHTML = `<b>Verdict</b>
       <p class="stamp">${right ? "Caught" : "Flagged"}: ${LOOK[v].word.toLowerCase()}</p>
       <p>${describe.why}</p>
-      <p class="facts"><span>${Math.round(conf * 100)}% sure</span><span>found in ${secs} s</span><span>${actions.who}</span></p>
+      <ul class="evidence">${this.evidence(j, v).map(([ok, t]) => `<li class="${ok ? "ok" : "no"}">${t}</li>`).join("")}</ul>
+      <div class="conf"><span style="--p:${Math.round(conf * 100)}%"></span><p><b>${Math.round(conf * 100)}% sure</b> · found in ${secs} s · ${actions.who}</p></div>
       ${actions.html}`;
     actions.bind?.(box);
   }
@@ -120,6 +158,7 @@ export class CaseFile {
   draw() {
     const c = this.c; if (!c) return;
     const d = this.det, j = c.j, f = d.features[j] || {};
+    if (!c.def.grid && d.state[j]?.checking) this.mark("sus");
     const fr = this.street.last;
     if (!c.def.grid) this.el.querySelector(".looks").textContent =
       `${fr.v[j].toFixed(1)} V and ${Math.max(0, fr.p[j]).toFixed(2)} kW: normal-looking numbers.`;

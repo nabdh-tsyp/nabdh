@@ -5,7 +5,7 @@ import { Detector, V } from "./detector.js";
 import { Stage } from "./scene.js";
 import { LOOK, describe, route, Log } from "./incidents.js";
 import { CaseFile } from "./case.js";
-import { TunisiaMap } from "./map.js";
+import { TunisiaMap, CITIES } from "./map.js";
 
 const SPEED = 4;                       // simulated seconds per real second
 const $ = s => document.querySelector(s);
@@ -15,6 +15,8 @@ const SCREEN = {                        // trace colours on the dark monitor scr
 };
 const CONFIRM = { [V.FABRICATED]: "Open a security case", [V.REPLAY]: "Open a security case",
   [V.BIAS]: "Send an inspector", [V.FAULT]: "Send a technician", [V.DRIFT]: "Apply the correction" };
+const NEXT = { [V.FABRICATED]: "Meter isolated, security team told", [V.REPLAY]: "Meter isolated, security team told",
+  [V.BIAS]: "Inspection booked, no bill sent yet", [V.FAULT]: "Technician dispatched, home kept safe", [V.DRIFT]: "Sensor recalibrated remotely" };
 const WHO = { ai: "NABDH handles it", "one-click": "One click to approve", human: "A person decides" };
 
 // ------------------------------------------------------------------ setup
@@ -22,7 +24,7 @@ const stage = new Stage($("#stage"));
 const street = new Street();
 const det = new Detector();
 const log = new Log();
-const tmap = new TunisiaMap(document.querySelector("#maphost"));
+const tmap = new TunisiaMap(document.querySelector("#maphost"), { caption: (t, c) => caption(t, c), onCity: i => cityInfo(i) });
 const caseFile = new CaseFile(document.querySelector("#case"), det, street, SPEED);
 for (let k = 0; k < 1100; k++) { det.ingest(street.step()); if (k === 300) det.finishCalibration(); det.evaluate(); }
 
@@ -92,9 +94,9 @@ function onChange({ j, from, to }) {
     caseFile.verdict(j, to, st.conf, d, {
       who: WHO[inc.route],
       html: human ? `<p class="then">Until a person decides, the readings are set aside. No bill, no accusation.</p>
-        <div class="decide"><button class="yes">${CONFIRM[to]}</button><button class="no">Not convinced</button></div>` : `<p class="then">${d.act}</p>`,
+        <div class="decide"><button class="yes">${CONFIRM[to]}<small>${NEXT[to]}</small></button><button class="no">Not convinced<small>Kept aside, second review</small></button></div>` : `<p class="then">${d.act}</p>`,
       bind: box => {
-        const done = yes => { decide(inc, yes); box.querySelector(".decide")?.replaceWith(Object.assign(document.createElement("p"), { className: "done", textContent: inc.decided })); };
+        const done = yes => { decide(inc, yes); caseFile.decided(inc.receipt, yes ? CONFIRM[to] : "Not convinced"); box.querySelector(".decide")?.remove(); };
         box.querySelector(".yes")?.addEventListener("click", () => done(true));
         box.querySelector(".no")?.addEventListener("click", () => done(false));
       },
@@ -144,7 +146,7 @@ function renderNote() {
   if (f.type === "city" && ui.cityNote) {
     const c = ui.cityNote; note.style.setProperty("--c", c.color);
     note.innerHTML = `<p class="house">${c.where}</p><h3>${c.title}</h3><p class="why">${c.why}</p>
-      <div class="facts"><p class="${c.human ? "human" : ""}"><b>${c.human ? WHO.human : WHO.ai}</b>who decides</p></div><p class="then">${c.act}</p>`;
+      <div class="facts">${c.facts ? c.facts.map(([b, t]) => `<p><b>${b}</b>${t}</p>`).join("") : `<p class="${c.human ? "human" : ""}"><b>${c.human ? WHO.human : WHO.ai}</b>who decides</p>`}</div><p class="then">${c.act}</p>`;
     return;
   }
   const inc = ui.inc.get(f.j);
@@ -162,8 +164,10 @@ function renderNote() {
   note.querySelector(".no")?.addEventListener("click", () => decide(inc, false));
 }
 function decide(inc, yes) {
-  inc.decided = yes ? `Done: ${CONFIRM[inc.verdict].toLowerCase()}. Sealed in the log.` : "Set aside for a second look. Sealed in the log.";
   seal({ house: inc.house + 1, verdict: inc.verdict, operator: yes ? "confirmed" : "not convinced" });
+  const e = log.entries[log.entries.length - 1];
+  inc.receipt = { n: log.entries.length, hash: e.hash.slice(0, 12), yes };
+  inc.decided = yes ? `Done: ${CONFIRM[inc.verdict].toLowerCase()}. Sealed in the log.` : "Set aside for a second look. Sealed in the log.";
   renderNote();
 }
 function anchorOf(f) {
@@ -306,18 +310,22 @@ document.querySelectorAll(".atk[data-grid]").forEach(b => b.onclick = () => {
 $("#heal").onclick = () => { street.healAll(); caseFile.close(); ui.attacked = null; caption("All attacks removed. Watch every home fall back in step.", "#1f5fbf"); };
 
 // ------------------------------------------------------------------ five cities
+ui.sigs = 0; setInterval(() => { if (!ui.paused && stage.view !== "street") ui.sigs += 5; }, 1000);
 setInterval(() => { for (const i of ui.cityAttack) if (Math.random() < 0.5) tmap.beat(i); }, 330);   // attacked nodes beat out of step
 function paintCities() {
   const worst = det.state.some(s => [V.FABRICATED, V.REPLAY, V.BIAS].includes(s.v)) ? "#d7263d"
     : det.state.some(s => s.v !== V.NORMAL && s.v !== V.GRID_EVENT) ? "#c57f00" : null;
   const bad = det.state.filter(s => s.v !== V.NORMAL && s.v !== V.GRID_EVENT).length;
+  let inStep = 0;
   for (let i = 0; i < 5; i++) {
     let col = "#1f5fbf", text = i === 3 ? "live street, in step" : "in step";
     if (i === 3 && worst) { col = worst; text = `live street, ${bad} home${bad > 1 ? "s" : ""} need attention`; }
     if (ui.cityAttack.has(i)) { col = "#d7263d"; text = "replayed readings found"; }
     if (performance.now() < ui.cityEvent) { col = "#5b4bc4"; text = "felt the dip, same second"; }
-    tmap.setCity(i, col, text);
+    tmap.setCity(i, col, text); if (col === "#1f5fbf") inStep++;
   }
+  $("#net-step").textContent = `${inStep} of 5`;
+  $("#net-sig").textContent = ui.sigs.toLocaleString("en");
 }
 document.querySelectorAll(".atk[data-city]").forEach(b => b.onclick = () => {
   if (b.dataset.city === "trip") {
@@ -337,13 +345,24 @@ document.querySelectorAll(".atk[data-city]").forEach(b => b.onclick = () => {
   }
 });
 $("#heal-cities").onclick = () => { ui.cityAttack.clear(); tmap.campaign([]); ui.cityEvent = 0; street.healAll(); setFocus(null); caption("All five cities are back in step.", "#1f5fbf"); };
+// clicking a node opens its card: what it watches and what it shares
+function cityInfo(i) {
+  const c = CITIES[i], bad = ui.cityAttack.has(i);
+  ui.cityNote = { where: c.gov + " governorate", anchor: i, color: bad ? "#d7263d" : "#1f5fbf", human: false, info: true,
+    title: c.live ? "Sfax: the live street you are attacking" : `${c.name} node`,
+    why: c.live ? "The 24 homes you see in the street view. Every attack you run there shows up here."
+      : `Watches ${c.meters.toLocaleString("en")} meters on ${c.feeders} feeders. ${bad ? "Right now it finds meters re-sending old readings." : "Every meter follows the grid's heartbeat."}`,
+    act: "Shares with the network: the heartbeat, alarms and attack patterns. Never household readings.",
+    facts: [[c.meters.toLocaleString("en"), "meters watched"], [c.feeders, c.feeders > 1 ? "feeders" : "feeder"], ["0", "household readings shared"]] };
+  setFocus({ type: "city" });
+}
 function cityNote(c) { ui.cityNote = c; seal({ house: "network", verdict: c.title }); caption(c.title + ".", c.color); setFocus({ type: "city" }); }
 $("#view-switch").onclick = () => {
   const toCities = stage.view === "street";
   stage.setView(toCities ? "tunisia" : "street");
   $("#maphost").hidden = !toCities; $("#stage").style.visibility = toCities ? "hidden" : "";
   document.body.classList.toggle("cities", toCities);
-  if (toCities) tmap.build();
+  if (toCities) tmap.play(); else tmap.skip();
   $("#view-switch").textContent = toCities ? "Back to the street" : "See five cities";
   $("#dock-street").hidden = toCities; $("#dock-cities").hidden = !toCities;
   arm(null); setFocus(null);

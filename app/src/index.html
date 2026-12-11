@@ -9,8 +9,15 @@
 <body>
 <canvas id="stage" aria-label="3D model of a street with 24 homes"></canvas>
 <div id="maphost" class="maphost" hidden>
-  <aside class="legend" aria-label="Map legend">
+  <aside class="legend" aria-label="Network status and map legend">
     <p class="legend-title">NABDH network, Tunisia</p>
+    <div class="net-stats">
+      <p><b id="net-step">5 of 5</b>nodes in step</p>
+      <p><b>3,459</b>meters watched</p>
+      <p><b id="net-sig">0</b>heartbeat signatures shared</p>
+      <p class="zero"><b>0</b>household readings shared</p>
+    </div>
+    <p class="hint">Click a city to see what it watches.</p>
     <p><span class="sw node-ok"></span>Node in step with the grid</p>
     <p><span class="sw node-warn"></span>Node with homes that need attention</p>
     <p><span class="sw node-bad"></span>Node under attack</p>
