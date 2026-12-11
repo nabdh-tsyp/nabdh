@@ -14,7 +14,7 @@ import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftS
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { N, PV_HOUSES } from "./sim.js";
-import { loadMaterials, loadSky, makeHouse, olive, palm, streetProps, animateLife, addLaundry, mosque, Bins, ROAD_HALF, houseX } from "./world.js";
+import { loadMaterials, loadSky, makeHouse, streetProps, animateLife, addLaundry, mosque, Bins, ROAD_HALF, houseX } from "./world.js";
 export { houseX };
 
 const C = {
@@ -94,7 +94,7 @@ export class Stage {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
     this.quality = 2; this.dpr = Math.min(devicePixelRatio, 1.5);
     this.renderer.setPixelRatio(this.dpr);
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMapping = THREE.AgXToneMapping;            // the photographic response used in architectural visualisation
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -188,11 +188,11 @@ export class Stage {
 
     // transformer: where the street's power comes from, and where the energy balance is checked
     const tx = this.transformer = new THREE.Group();
-    const metal = new THREE.MeshStandardMaterial({ color: 0x7d838c, roughness: 0.45, metalness: 0.7 });
-    const tb = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.0, 2.2), metal); tb.position.y = 1.5; tb.castShadow = true; tx.add(tb);
-    for (let k = -2; k <= 2; k++) { const fin = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 2.5), metal); fin.position.set(k * 0.42, 1.4, 0); tx.add(fin); }
-    const fence = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.9, 4), new THREE.MeshStandardMaterial({ color: 0x9aa1a8, wireframe: true }));
-    fence.position.y = 0.45; tx.add(fence);
+    // a concrete transformer kiosk with steel doors, as utilities build them in town
+    const kiosk = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.8, 2.6), M.concrete); kiosk.position.y = 1.4; kiosk.castShadow = kiosk.receiveShadow = true; tx.add(kiosk);
+    const roof = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 3.0), M.coping); roof.position.y = 2.89; roof.castShadow = true; tx.add(roof);
+    for (const dx of [-0.8, 0.8]) { const door = new THREE.Mesh(new THREE.BoxGeometry(1.3, 2.1, 0.06), M.steel); door.position.set(dx, 1.15, 1.31); tx.add(door); }
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.3, 0.02), new THREE.MeshStandardMaterial({ color: 0xf2c200, roughness: 0.6 })); plate.position.set(0, 2.25, 1.35); tx.add(plate);
     this.txLight = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 10), new THREE.MeshBasicMaterial({ color: 0x1f5fbf }));
     this.txLight.position.y = 3.3; tx.add(this.txLight);
     tx.position.set(-38, 0, -6); s.add(tx);
@@ -246,18 +246,7 @@ export class Stage {
                          frozen: false, hover: 0, roof: meter, wobble: 0, label: u.label });
     }
 
-    // trees scattered where people plant them: back gardens, courtyards, the edge of town
-    const rnd = (k => () => ((k = (k * 16807) % 2147483647) / 2147483647))(4242);
-    const free = (x, z, pad) => this.houses.every(h => Math.abs(x - h.u.cx) > h.u.w / 2 + pad || Math.abs(z - h.u.cz) > h.u.d / 2 + pad)
-      && Math.abs(z) > ROAD_HALF + 1.8 && !(x > 34 && x < 46 && z < 0 && z > -16);
-    let planted = 0, tries = 0;
-    while (planted < 46 && tries++ < 3000) {
-      const x = -48 + rnd() * 94, z = (rnd() < 0.5 ? -1 : 1) * (8 + rnd() * 24);
-      if (!free(x, z, 1.4)) continue;
-      olive(bins, M, x, z, planted); planted++;
-    }
-    this.palms = [[-41, -1.5 - ROAD_HALF - 3], [-42.5, 7], [33, 6.5], [34.5, -4.8], [-9, 14.5], [8.5, -15]]
-      .map(([x, z], k) => palm(s, M, x, z, k));
+    this.palms = [];
     this.minaret = mosque(bins, M);
     bins.flush(s);
 

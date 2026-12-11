@@ -1,7 +1,8 @@
-// A living Tunisian street: varied whitewashed and ochre houses (one or two floors,
-// courtyard walls, roof stairs, water tanks, satellite dishes, laundry, bougainvillea,
-// arched blue doors and shutters, iron window grills, a smart-meter box by every door),
-// olive and date palm trees, a cobbled street with kerbs, lamps, a few cars and people.
+// A realistic Tunisian residential street, as a utility's digital twin would show it:
+// varied whitewashed and beige houses (one or two floors, courtyard walls, roof stairs,
+// recessed arched openings, blue shutters, iron grills, plinth bands, coping, water
+// tanks, rooftop solar), a smart-meter box by every door, a cobbled street with kerbs
+// and lamps, concrete poles, the low-voltage cable and a transformer kiosk.
 // Textures and the sky come from Poly Haven (CC0), embedded in the page.
 import * as THREE from "three";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
@@ -40,7 +41,7 @@ export function loadMaterials(renderer) {
     kerb: std({ color: 0xc9c3b8, roughness: 0.85 }),
     glass: std({ color: 0x1d2633, roughness: 0.15, metalness: 0.6 }),
     iron: std({ color: 0x1f2226, roughness: 0.6, metalness: 0.5 }),
-    tank: std({ color: 0xe9e6df, roughness: 0.5 }),
+    tank: std({ color: 0xf1f0ec, roughness: 0.4 }),
     tankBlack: std({ color: 0x2a2c2f, roughness: 0.6 }),
     meter: std({ color: 0xb9bcc0, roughness: 0.5, metalness: 0.3 }),
     leaf: std({ vertexColors: true, roughness: 0.9, flatShading: true }),
@@ -48,6 +49,10 @@ export function loadMaterials(renderer) {
     flower: std({ vertexColors: true, roughness: 0.8, flatShading: true }),
     cloth: std({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }),
     pv: std({ color: 0x1e2f55, roughness: 0.25, metalness: 0.6 }),
+    plinth: std({ color: 0xb8ab95, roughness: 0.95 }),
+    coping: std({ color: 0xe6e0d4, roughness: 0.9 }),
+    concrete: std({ color: 0xbdb8ae, roughness: 0.95 }),
+    steel: std({ color: 0x6f7a72, roughness: 0.55, metalness: 0.5 }),
   };
   M.grill = makeGrill();
   return M;
@@ -172,72 +177,55 @@ export function makeHouse(j, M, bins) {
   const body = new THREE.Mesh(geo, wall);
   body.castShadow = body.receiveShadow = true; body.userData.house = j;
 
-  // ---- facade: arched blue door with steps, windows with shutters and grills, meter box
-  const fz = front + face * 0.02, rotY = face > 0 ? 0 : Math.PI;
-  const doorW = r(0.95, 1.2), doorH = r(1.9, 2.25), doorX = x + r(-w * 0.25, w * 0.25);
-  bins.add(M.door, placed(new THREE.ShapeGeometry(archShape(doorW, doorH), 12), doorX, 0.12, fz, rotY));
-  bins.add(M.stone, placed(box(doorW + 0.5, 0.12, 0.5), doorX, 0.06, front + face * 0.25));
-  bins.add(M.stone, placed(new THREE.ShapeGeometry((() => { const s = archShape(doorW + 0.28, doorH + 0.14); s.holes.push(archShape(doorW, doorH)); return s; })(), 12), doorX, 0.12, fz + face * 0.005, rotY));
-  const winY = h1 * 0.58, wins = [];
-  for (const wx of [x - w * 0.32, x + w * 0.32]) if (Math.abs(wx - doorX) > doorW * 0.9) wins.push([wx, winY]);
-  if (two) wins.push([upX + r(-upW * 0.2, upW * 0.2), h1 + h2 * 0.55]);
-  for (const [wx, wy] of wins) {
-    const ww = 0.78, wh = 1.0;
-    bins.add(M.glass, placed(new THREE.ShapeGeometry(archShape(ww, wh), 10), wx, wy - wh / 2, fz + face * 0.002, rotY));
-    bins.add(M.grill, placed(new THREE.PlaneGeometry(ww, wh * 0.8), wx, wy - wh * 0.1, fz + face * 0.05, rotY));
-    const open = r(0.2, 1.1);                               // shutters, a little open, each house differently
+  // ---- facade: recessed openings (an extruded stone frame gives each one real depth)
+  const fz = front + face * 0.01, rotY = face > 0 ? 0 : Math.PI;
+  const framed = (shapeOuter, shapeInner, depth) => { const s = shapeOuter; s.holes.push(shapeInner); return new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 12 }); };
+  const doorW = r(0.95, 1.15), doorH = r(2.0, 2.25), doorX = x + r(-w * 0.22, w * 0.22);
+  bins.add(M.door, placed(new THREE.ShapeGeometry(archShape(doorW, doorH), 12), doorX, 0.14, fz, rotY));
+  bins.add(M.stone, placed(framed(archShape(doorW + 0.34, doorH + 0.17), archShape(doorW, doorH), 0.16), doorX, 0.14, fz, rotY));
+  bins.add(M.stone, placed(box(doorW + 0.6, 0.14, 0.45), doorX, 0.07, front + face * 0.22));
+  const winY = h1 * 0.56, wins = [];
+  for (const wx of [x - w * 0.3, x + w * 0.3]) if (Math.abs(wx - doorX) > doorW * 0.95) wins.push([wx, winY, fz, rotY]);
+  if (two) wins.push([upX + r(-upW * 0.15, upW * 0.15), h1 + h2 * 0.55, fz, rotY]);
+  const backZ = front + side * d + side * 0.01, backRot = rotY + Math.PI;
+  for (const bx of [x - w * 0.24, x + w * 0.24]) if (rnd() < 0.75) wins.push([bx, h1 * 0.6, backZ, backRot, 0.62, 0.82]);
+  if (two && rnd() < 0.7) wins.push([upX, h1 + h2 * 0.55, backZ, backRot, 0.62, 0.82]);
+  for (const [wx, wy, wz, rot, ww = 0.8, wh = 1.05] of wins) {
+    bins.add(M.glass, placed(new THREE.ShapeGeometry(archShape(ww, wh), 10), wx, wy - wh / 2, wz, rot));
+    bins.add(M.stone, placed(framed(archShape(ww + 0.24, wh + 0.12), archShape(ww, wh), 0.12), wx, wy - wh / 2 - 0.06, wz, rot));
+    bins.add(M.stone, placed(box(ww + 0.34, 0.07, 0.2), wx, wy - wh / 2 - 0.07, wz + Math.cos(rot) * 0.08, rot));   // sill
+    bins.add(M.grill, placed(new THREE.PlaneGeometry(ww, wh * 0.82), wx, wy - wh * 0.1, wz + Math.cos(rot) * 0.1, rot));
+    const open = r(0.15, 0.5);                                // shutters, nearly closed against the sun
     for (const sgn of [-1, 1]) {
-      const sh = box(ww / 2, wh, 0.05, 1.2);
-      bins.add(M.door, placed(sh, wx + sgn * (ww / 2 + (ww / 4) * Math.cos(open)), wy, fz + face * (0.03 + (ww / 4) * Math.sin(open)), rotY + sgn * face * open));
+      const hx = wx + Math.cos(rot) * sgn * (ww / 2 + 0.12), hz = wz + Math.cos(rot) * 0.13;
+      bins.add(M.door, placed(box(ww / 2, wh * 0.92, 0.04, 1.2), hx + Math.cos(rot) * sgn * (ww / 4) * Math.cos(open), wy - 0.04, hz + Math.cos(rot) * (ww / 4) * Math.sin(open), rot + sgn * Math.sign(Math.cos(rot)) * open));
     }
   }
-  const backZ = front + side * d + side * 0.02, backRot = rotY + Math.PI;
-  const smallWin = (wx, wy, wz, rot, ww = 0.6, wh = 0.8) => {
-    bins.add(M.glass, placed(new THREE.ShapeGeometry(archShape(ww, wh), 8), wx, wy - wh / 2, wz, rot));
-    bins.add(M.grill, placed(new THREE.PlaneGeometry(ww, wh * 0.8), wx, wy - wh * 0.1, wz + Math.cos(rot) * 0.04, rot));
-    for (const sgn of [-1, 1]) bins.add(M.door, placed(box(ww / 2, wh, 0.05, 1.2), wx + sgn * Math.cos(rot) * (ww * 0.62), wy, wz + Math.sin(rot) * sgn * (ww * 0.62) * 0 + Math.cos(rot) * 0.05, rot));
-  };
-  for (const bx of [x - w * 0.25, x + w * 0.25]) if (rnd() < 0.8) smallWin(bx, h1 * 0.6, backZ, backRot);
-  if (two && rnd() < 0.7) smallWin(upX, h1 + h2 * 0.55, backZ, backRot);   // the upper floor is flush with the back wall
-  const sideX = x + (rnd() < 0.5 ? -1 : 1) * (w / 2 + 0.02);
-  if (rnd() < 0.7) bins.add(M.glass, placed(new THREE.ShapeGeometry(archShape(0.55, 0.75), 8), sideX, h1 * 0.55 - 0.37, cz + r(-d * 0.2, d * 0.2), sideX > x ? Math.PI / 2 : -Math.PI / 2));
+  // plinth band where walls get dirty, coping on parapets, drain spouts through the parapet
+  bins.add(M.plinth, placed(box(w + 0.06, 0.42, d + 0.06, 0.5), x, 0.21, cz));
+  for (const [px, pz, pw, pd, py] of [[x, cz, w, d, h1], ...(two ? [[upX, upZ, upW, upD, top]] : [])])
+    for (const [cx2, cz2, cw, cd] of [[px, pz - pd / 2, pw + 0.24, 0.24], [px, pz + pd / 2, pw + 0.24, 0.24], [px - pw / 2, pz, 0.24, pd], [px + pw / 2, pz, 0.24, pd]])
+      bins.add(M.coping, placed(box(cw, 0.06, cd), cx2, py + 0.45, cz2));
+  for (const sx of [x - w * 0.42, x + w * 0.42]) if (rnd() < 0.6) bins.add(M.stone, placed(new THREE.CylinderGeometry(0.05, 0.05, 0.45, 8), sx, h1 + 0.08, front + face * 0.2, 0, Math.PI / 2));
 
-  // the smart meter, by the door: its light shows what NABDH thinks of it
-  const meterPos = new THREE.Vector3(doorX + (doorW / 2 + 0.35) * (rnd() < 0.5 ? -1 : 1), 1.45, front + face * 0.12);
+  // the smart meter by the door, with its conduit: its light shows what NABDH thinks of it
+  const meterPos = new THREE.Vector3(doorX + (doorW / 2 + 0.42) * (rnd() < 0.5 ? -1 : 1), 1.5, front + face * 0.11);
   bins.add(M.meter, placed(box(0.38, 0.5, 0.18), meterPos.x, meterPos.y, meterPos.z));
-  const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1f5fbf }));
-  led.position.set(meterPos.x, meterPos.y + 0.12, meterPos.z + face * 0.1);
+  bins.add(M.iron, placed(new THREE.CylinderGeometry(0.025, 0.025, h1 - 1.75, 6), meterPos.x, (h1 + 1.75) / 2, front + face * 0.05));
+  const led = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1f5fbf }));
+  led.position.set(meterPos.x, meterPos.y + 0.13, meterPos.z + face * 0.1);
 
-  // ---- roof life: water tank, satellite dish, solar panel, small dome, laundry
+  // ---- roof: white water tanks on stands, rooftop solar on PROSOL homes, the odd small dome
   const roofY = top + 0.02, rx = two ? upX : x, rz = two ? upZ : cz, rw = two ? upW : w, rd = two ? upD : d;
-  if (rnd() < 0.7) {
-    const tx = rx + r(-rw * 0.3, rw * 0.3), tz = rz + r(-rd * 0.25, rd * 0.25), tw = rnd() < 0.5;
-    bins.add(M.iron, placed(box(0.9, 0.5, 0.9), tx, roofY + 0.25, tz));
-    bins.add(tw ? M.tank : M.tankBlack, placed(new THREE.CylinderGeometry(0.42, 0.42, 1.0, 14), tx, roofY + 0.95, tz, 0, 0, Math.PI / 2 * (tw ? 0 : 1)));
-  }
-  if (rnd() < 0.55) {
-    const dx = rx + r(-rw * 0.35, rw * 0.35), dz = rz - side * rd * 0.3;
-    bins.add(M.tank, placed(new THREE.SphereGeometry(0.42, 14, 8, 0, Math.PI * 2, 0, Math.PI * 0.32), dx, roofY + 0.85, dz, r(0, 6), -1.0));
-    bins.add(M.iron, placed(new THREE.CylinderGeometry(0.03, 0.03, 0.8, 6), dx, roofY + 0.4, dz));
+  if (rnd() < 0.5) {
+    const tx = rx + r(-rw * 0.25, rw * 0.25), tz = rz + r(-rd * 0.2, rd * 0.2);
+    for (const [lx, lz] of [[-0.35, -0.35], [0.35, -0.35], [-0.35, 0.35], [0.35, 0.35]]) bins.add(M.iron, placed(box(0.05, 0.5, 0.05), tx + lx, roofY + 0.25, tz + lz));
+    bins.add(M.tank, placed(new THREE.CylinderGeometry(0.45, 0.45, 1.05, 20), tx, roofY + 1.02, tz));
   }
   if (PV_HOUSES.includes(j)) bins.add(M.pv, placed(box(rw * 0.55, 0.05, rd * 0.35), rx, roofY + 0.45, rz + side * rd * 0.15, 0, -side * 0.45));
-  if (!two && !stairs && rnd() < 0.25) bins.add(M.white, placed(new THREE.SphereGeometry(0.8, 18, 9, 0, Math.PI * 2, 0, Math.PI / 2), x + r(-w * 0.2, w * 0.2), roofY, cz + side * d * 0.15));
-  const laundry = rnd() < 0.35 ? { y: roofY + 1.15, x0: rx - rw * 0.35, x1: rx + rw * 0.35, z: rz + side * rd * 0.2 } : null;
-  if (laundry) {
-    for (const lx of [laundry.x0, laundry.x1]) bins.add(M.iron, placed(new THREE.CylinderGeometry(0.03, 0.03, 1.2, 5), lx, roofY + 0.6, laundry.z));
-    bins.add(M.iron, placed(new THREE.CylinderGeometry(0.01, 0.01, laundry.x1 - laundry.x0, 4), (laundry.x0 + laundry.x1) / 2, laundry.y, laundry.z, 0, 0, Math.PI / 2));
-  }
-  // bougainvillea pouring over a wall
-  if (rnd() < 0.4) {
-    const bx = x + r(-w * 0.4, w * 0.4), by = (yard ? 1.15 : h1) + 0.1, bz = yard ? front : front + face * 0.15;
-    const pinks = [0xd6336c, 0xe64980, 0xc2255c, 0xf06595, 0x5c7a3a];
-    for (let k = 0; k < 26; k++) {
-      const t = rnd();
-      bins.add(M.flower, colored(placed(new THREE.IcosahedronGeometry(r(0.14, 0.3), 0), bx + r(-0.9, 0.9), by - t * t * r(0.4, 1.8), bz + face * r(0.02, 0.2), r(0, 6), r(0, 6)), pinks[Math.floor(rnd() * pinks.length)]));
-    }
-  }
+  if (!two && !stairs && rnd() < 0.15) bins.add(M.white, placed(new THREE.SphereGeometry(0.8, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), x + r(-w * 0.2, w * 0.2), roofY, cz + side * d * 0.15));
 
-  return { body, wall, tint, led, h: top, w, d, cx: x, cz, front, face, side, laundry, meterPos,
+  return { body, wall, tint, led, h: top, w, d, cx: x, cz, front, face, side, laundry: null, meterPos,
            label: new THREE.Vector3(x, top + 2.4, cz), ringAt: new THREE.Vector3(meterPos.x, 0.05, front + face * 0.9) };
 }
 
@@ -298,39 +286,7 @@ export function streetProps(scene, M, bins) {
     bins.add(M.tank, placed(new THREE.CylinderGeometry(0.12, 0.2, 0.25, 10), x, 4.02, z - s * 0.85));
     lamps.push([x, z]);
   }
-  const cars = [makeCar(0xf2c31b, true), makeCar(0xe9ebee), makeCar(0x9aa3ad), makeCar(0x8c2f2f)];
-  cars.forEach(c => scene.add(c));
-  cars[1].position.set(-18, 0, ROAD_HALF - 0.95); cars[1].rotation.y = Math.PI;        // parked
-  cars[3].position.set(12, 0, -ROAD_HALF + 0.95);                                   // parked
-  const moving = [{ car: cars[0], x: -50, z: -1.25, v: 3.2 }, { car: cars[2], x: 35, z: 1.25, v: -2.6 }];
-  const people = [];
-  const shirts = [0x3b5b92, 0xc0392b, 0xe8e2d0, 0x2f6b4f, 0x8a5a3c, 0x6a4c93, 0xd4a017];
-  for (let p = 0; p < 9; p++) {
-    const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.17, 0.62, 4, 8), new THREE.MeshStandardMaterial({ color: shirts[p % shirts.length], roughness: 0.9 }));
-    body.position.y = 0.62; body.castShadow = true; g.add(body);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), new THREE.MeshStandardMaterial({ color: 0xb98a63, roughness: 0.8 }));
-    head.position.y = 1.18; head.castShadow = true; g.add(head);
-    const s = p % 2 ? 1 : -1;
-    g.position.set(-40 + p * 9, 0.14, s * (ROAD_HALF + 0.55 + (p % 3) * 0.25)); scene.add(g);
-    people.push({ g, v: (p % 3 ? 1 : -1) * (0.7 + (p % 4) * 0.15), phase: p });
-  }
-  return { moving, people, lamps };
-}
-
-function makeCar(color, taxi = false) {
-  const g = new THREE.Group();
-  const paint = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.4 });
-  const dark = new THREE.MeshStandardMaterial({ color: 0x1b1e22, roughness: 0.3, metalness: 0.5 });
-  const add = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; g.add(m); };
-  add(new THREE.BoxGeometry(3.4, 0.62, 1.5), paint, 0, 0.55, 0);
-  add(new THREE.BoxGeometry(1.9, 0.55, 1.36), dark, -0.15, 1.12, 0);
-  add(new THREE.BoxGeometry(1.86, 0.08, 1.4), paint, -0.15, 1.42, 0);
-  for (const [x, z] of [[1.1, 0.72], [-1.1, 0.72], [1.1, -0.72], [-1.1, -0.72]]) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.22, 12), dark); w.rotation.x = Math.PI / 2; w.position.set(x, 0.3, z); g.add(w);
-  }
-  if (taxi) add(new THREE.BoxGeometry(0.5, 0.16, 0.25), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff2b0, emissiveIntensity: 0.4 }), -0.15, 1.54, 0);
-  return g;
+  return { moving: [], people: [], lamps };
 }
 
 export function animateLife(life, palms, houses, t, dt) {
