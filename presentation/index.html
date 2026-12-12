@@ -790,7 +790,12 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
 
 /* zoomable clips */
 const zoom = $("#zoom"), zv = zoom.querySelector("video");
-function openZoom(src, t = 0) { $$(".slide video").forEach(v => v.pause()); zv.pause(); zv.src = src; zv.currentTime = t; zoom.classList.add("on"); zv.play().catch(() => {}); }
+function openZoom(src, t = 0, retry = true) {
+  $$(".slide video").forEach(v => v.pause()); zv.pause();
+  zv.onloadedmetadata = () => { zv.currentTime = Math.min(t, Math.max(0, zv.duration - 0.2)); zv.play().catch(() => {}); };
+  zv.onerror = () => { if (retry) openZoom(src.split("?")[0] + "?r=" + Date.now(), t, false); };   // reload once if the file failed
+  zv.src = src; zv.load(); zoom.classList.add("on");
+}
 function closeZoom() { zoom.classList.remove("on"); zv.pause(); }
 VERB.zoom = a => { if (a === "close") return closeZoom(); const small = slides[cur].querySelector(`video[src="${a}"]`); openZoom(a, small ? small.currentTime : 0); };
 $$(".clip").forEach(c => c.addEventListener("click", () => { const v = c.querySelector("video"); openZoom(v.src, v.currentTime); }));
