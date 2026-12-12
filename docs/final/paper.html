@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Grid Signs Its Own Data: Pulse-Based Trust for Low-Voltage Smart-Meter Streams</title>
+<style>
+@page { size: Letter; margin: 0.75in 0.625in 1in 0.625in; }
+html { font-family: "Times New Roman", Times, serif; font-size: 10pt; color: #000; }
+body { margin: 0; }
+.title { column-span: all; text-align: center; margin-bottom: 14pt; }
+h1.paper { font-size: 22pt; font-weight: normal; line-height: 1.15; margin: 0 0 10pt; }
+.authors { font-size: 11pt; margin-bottom: 4pt; }
+.affil { font-size: 9pt; font-style: italic; }
+.cols { column-count: 2; column-gap: 0.25in; column-fill: auto; text-align: justify; hyphens: auto; }
+p { margin: 0; text-indent: 1em; line-height: 1.18; }
+p.noind, h2 + p, h3 + p, .abstract p { text-indent: 0; }
+.abstract, .keywords { font-size: 9pt; font-weight: bold; line-height: 1.2; text-align: justify; margin-bottom: 6pt; }
+.abstract i, .keywords i { font-weight: bold; }
+h2 { font-size: 10pt; font-weight: normal; font-variant: small-caps; text-align: center; margin: 10pt 0 4pt; break-after: avoid; }
+h3 { font-size: 10pt; font-weight: normal; font-style: italic; margin: 6pt 0 2pt; break-after: avoid; }
+figure { margin: 6pt 0; break-inside: avoid; text-align: center; }
+figure img { width: 100%; }
+figcaption { font-size: 8pt; text-align: justify; margin-top: 3pt; line-height: 1.2; }
+.eq { display: flex; justify-content: space-between; align-items: center; margin: 4pt 0 4pt 1em; font-style: italic; break-inside: avoid; }
+.eq span.n { font-style: normal; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: 3pt 0 6pt; break-inside: avoid; }
+caption { font-size: 8pt; font-variant: small-caps; margin-bottom: 3pt; }
+th, td { padding: 1.5pt 3pt; text-align: left; vertical-align: top; }
+thead tr { border-top: 1pt solid #000; border-bottom: 0.5pt solid #000; }
+tbody tr:last-child { border-bottom: 1pt solid #000; }
+td.r, th.r { text-align: right; }
+ol.refs { font-size: 8pt; padding-left: 2.2em; margin: 0; line-height: 1.2; }
+ol.refs li { margin-bottom: 2pt; }
+ol.refs li::marker { content: "[" counter(list-item) "]  "; }
+ul.tight { margin: 2pt 0 2pt 1.2em; padding: 0; } ul.tight li { margin: 0 0 1pt; line-height: 1.18; }
+sub, sup { font-size: 70%; line-height: 0; }
+</style>
+</head>
+<body>
+<div class="cols">
+<div class="title">
+  <h1 class="paper">The Grid Signs Its Own Data: Pulse-Based Trust<br>for Low-Voltage Smart-Meter Streams</h1>
+  <div class="authors">Anonymous Authors</div>
+  <div class="affil">Submitted for anonymous review, TSYP14 EnergyMind Tunisia Technical Challenge</div>
+</div>
+
+<div class="abstract"><i>Abstract</i>&mdash;Automated decisions on the distribution grid (billing, demand response,
+protection settings) trust the data that smart meters report. A frozen sensor, a drifting
+voltage transducer, a tampered meter or a replayed data stream can feed false numbers into
+these systems without anyone noticing, while a genuine grid disturbance can look like bad data to a
+value-based detector. We present NABDH, a trust layer that checks every 1&nbsp;s meter reading
+against two physical fingerprints it cannot fake: the grid frequency wobble, identical at every
+point of the synchronous area, and the feeder voltage rhythm, shared by every meter on one
+transformer. Two physics witnesses, an Ohm's-law voltage twin and a Kirchhoff energy balance,
+then separate sensor faults, under-reporting meters and real equipment faults. Each
+meter-minute receives one of eight verdicts with a confidence, a plain-language explanation and a
+governance route that keeps humans in charge of every action that touches a person or an asset.
+On a simulated Tunisian 24-meter feeder (11,340 test windows, no test data used for tuning)
+NABDH reaches 0.967 precision and 0.904 recall at a 0.18&nbsp;% false-positive rate and confuses
+only 0.6&nbsp;% of genuine grid-event windows with bad data, against 0.084, 0.052 and 35&nbsp;% for an
+Isolation Forest on the same values. A browser port detects nine attack types on all 24 houses
+with zero false alarms in 72,000 checks.</div>
+
+<div class="keywords"><i>Index Terms</i>&mdash;electric network frequency, smart meters, data integrity,
+replay attack, energy theft, false data detection, human-in-the-loop, privacy.</div>
+
+<h2>I. Introduction</h2>
+<p class="noind">Low-voltage (LV) grids are becoming data systems. Smart meters, rooftop photovoltaics
+and home energy devices produce streams that feed billing, forecasting and, increasingly,
+automated control. The value of these decisions is bounded by the trust one can place in the data.
+Data can be wrong for innocent reasons (a stuck or drifting sensor) or for malicious ones (a meter
+that under-reports, invented values, or old genuine values re-sent as new). A further difficulty
+is that a real grid disturbance, such as a frequency dip after a generator trip, also makes
+values look unusual. A detector that only looks at values cannot tell the grid misbehaving from
+the data misbehaving, and either mistake is costly: ignoring real events, or acting on fake data.</p>
+<p>This paper asks one question for each meter and each minute: <em>can this reading be trusted,
+and if not, is it the grid or the data?</em> Our answer uses physics that every genuine measurement
+obeys. Grid frequency is never exactly 50&nbsp;Hz; it wanders by a few millihertz each second as
+generation and load chase each other, and because all synchronous machines are coupled, every
+point of the interconnection sees the same wander at the same instant. Tunisia, Algeria and
+Morocco form part of the Continental European synchronous area through the Morocco&ndash;Spain link,
+so a meter in Sfax records the same frequency wander as a meter in Lyon. A real meter records this
+<em>grid pulse</em> simply by measuring; invented or replayed data cannot carry the current one.
+Voltage carries a second, local <em>feeder pulse</em> shared only by meters on the same transformer.</p>
+<p>Our contributions are:</p>
+<ul class="tight">
+<li>a pulse test that authenticates 1&nbsp;s LV smart-meter data by the correlation of its frequency
+and voltage <em>changes</em> with a trusted transformer reference, and a lag search that turns a
+missing pulse into a replay verdict with the exact delay;</li>
+<li>two physics witnesses (voltage twin, energy balance) with an Ohm's-law tie-breaker that names
+an under-reporting meter only when its own voltage shows its real use did not change;</li>
+<li>an eight-verdict rule ladder with confidences, explanations, AUTO/ASSIST/HUMAN routing,
+canary-based over-trust measurement and a hash-chained audit log;</li>
+<li>a privacy design for many nodes that shares the heartbeat, never the household, and an open,
+reproducible benchmark with an interactive browser demonstrator.</li>
+</ul>
+
+<h2>II. Related Work</h2>
+<p class="noind"><em>Electric network frequency (ENF).</em> Forensic audio analysis dates recordings by
+matching the mains hum they capture to a frequency log [1]. Wide-area monitoring networks such as
+FNET/GridEye show that inexpensive distribution-level recorders carry grid-wide frequency
+information [2]. Closest to our work, Cui <em>et al.</em> use the spatio-temporal ENF signature to
+detect spoofed synchrophasor data [3]. These works target a few high-rate phasor measurement units
+on the transmission grid. We apply the idea to ordinary 1&nbsp;s smart-meter data on an LV feeder, add
+a local voltage fingerprint that a remote forger cannot copy, and search the past to separate
+replayed from invented data.</p>
+<p><em>Watermarking.</em> Mo and Sinopoli detect replay attacks by injecting a random watermark into a
+control loop [4]; dynamic watermarking generalises this [5]. NABDH needs no injected signal: the
+grid's own frequency wander is a free, natural watermark already present in honest measurements.</p>
+<p><em>False data and theft.</em> False data injection can bypass residual-based bad-data detection in
+state estimation [6]. Energy theft in metering infrastructure is surveyed in [7], and data-driven
+detectors learn customer consumption patterns [8]. Pattern-based detectors can flag honest homes
+whose behaviour is merely unusual. NABDH requires a physical coincidence (an energy gap opening in
+the same second as a meter's drop) and an Ohm's-law confirmation before naming a meter.</p>
+<p><em>Anomaly detection, audit, privacy.</em> Isolation Forest [9] is our safety net and baseline; the
+decision log follows secure audit-log design [10]; the multi-node design shares statistics rather
+than data in the spirit of federated learning [11] and of Tunisian data-protection law [12].</p>
+
+<h2>III. System Model and the Two Pulses</h2>
+<p class="noind">We monitor one MV/LV transformer and its radial feeder with <i>N</i>&nbsp;=&nbsp;24
+single-phase meters, eight with 3&nbsp;kW rooftop PV. The transformer meter is the trusted reference
+and reports voltage <i>V</i><sub>T</sub>, current, power <i>P</i><sub>T</sub> and frequency
+<i>f</i><sub>T</sub> at 1&nbsp;Hz; each meter <i>k</i> reports <i>V<sub>k</sub></i>, <i>I<sub>k</sub></i>,
+<i>P<sub>k</sub></i>, <i>f<sub>k</sub></i>. Analysis uses 60&nbsp;s windows every 30&nbsp;s.</p>
+
+<h3>A. Grid pulse</h3>
+<p class="noind">For a window <i>W</i>, the grid-pulse match of meter <i>k</i> is the Pearson correlation of
+first differences, which removes level and slow offsets:</p>
+<div class="eq"><span>&rho;<sub>f,k</sub> = corr<sub>t&isin;W</sub>( &Delta;f<sub>k</sub>(t), &Delta;f<sub>T</sub>(t) ).</span><span class="n">(1)</span></div>
+<p class="noind">A genuine meter scores about 0.9; independent synthetic data scores about 0, even if it
+contains a realistic 50&nbsp;Hz wander, because its wander is not <em>today's</em>.</p>
+
+<h3>B. Feeder pulse and voltage twin</h3>
+<p class="noind">Ohm's law along the radial feeder predicts each meter voltage from the transformer
+voltage and the reported currents. With segment resistance <i>R</i><sub>s</sub>, service-drop
+resistance <i>R</i><sub>d</sub> and <i>D<sub>m</sub></i> the set of meters downstream of segment <i>m</i>,</p>
+<div class="eq"><span>V&#770;<sub>k</sub> = V<sub>T</sub> &minus; &Sigma;<sub>m&le;k</sub> R<sub>s</sub> &Sigma;<sub>j&isin;D<sub>m</sub></sub> I<sub>j</sub> &minus; R<sub>d</sub> I<sub>k</sub>.</span><span class="n">(2)</span></div>
+<p class="noind">The feeder-pulse match &rho;<sub>v,k</sub> correlates &Delta;<i>V<sub>k</sub></i> with
+&Delta;<i>V&#770;<sub>k</sub></i>. The MV-side voltage wander reaches all meters on the transformer
+together, so a forger who copies the public frequency still fails this local test. The twin residual
+<i>r<sub>k</sub></i>&nbsp;=&nbsp;<i>V<sub>k</sub></i>&nbsp;&minus;&nbsp;<i>V&#770;<sub>k</sub></i> is compared with
+the median residual of its upstream and downstream neighbours. A wrong current at meter <i>m</i>
+shifts every downstream twin by the same step, which cancels, while a drifting sensor or a bad
+connection at <i>k</i> stands out on both sides.</p>
+
+<h3>C. Energy balance</h3>
+<div class="eq"><span>G(t) = P<sub>T</sub>(t) &minus; &Sigma;<sub>k</sub> P<sub>k</sub>(t) &minus; L&#770;(t),</span><span class="n">(3)</span></div>
+<p class="noind">where <i>L&#770;</i> is the estimated cable loss. <i>G</i> stays near zero while all meters are
+honest. When a meter starts under-reporting, <i>G</i> steps up in the same second as that meter's
+reading steps down by a similar amount.</p>
+
+<figure><img src="../../results/figures/fig1_pulse_overlay.png" alt="">
+<figcaption>Fig. 1. Second-to-second frequency changes of the transformer reference and of three meter streams.
+The genuine meter follows the reference; fabricated data has a plausible wander that does not match;
+replayed data matches the reference of an earlier moment.</figcaption></figure>
+
+<h2>IV. Detection and Explanation</h2>
+<p class="noind">Each window passes a fixed ladder of six questions; the first one that points to a problem
+decides the verdict (Fig.&nbsp;2).</p>
+<ul class="tight">
+<li><b>Frozen?</b> Mains voltage always moves; a meter whose <i>V</i> and <i>I</i> do not change for most
+of the window is STUCK.</li>
+<li><b>Pulse?</b> If &rho;<sub>f</sub> or &rho;<sub>v</sub> falls below its threshold, NABDH searches the
+reference history for the delay &tau; that best explains the stream:
+&tau;* = argmax<sub>&tau;</sub> corr(&Delta;f<sub>k</sub>(t), &Delta;f<sub>T</sub>(t&minus;&tau;)),
+&tau;&nbsp;&isin;&nbsp;[30&nbsp;s, 40&nbsp;min]. A match above 0.6 gives REPLAY with the delay; otherwise FABRICATED.</li>
+<li><b>Voltage right?</b> A local twin residual means DRIFT, unless it grows with the house's own
+current (a series resistance), which means EQUIPMENT_FAULT: the data is honest and a person
+must inspect the connection.</li>
+<li><b>Energy adds up?</b> A step in <i>G</i> matched in time and size to one meter's drop makes it a BIAS
+suspect. An honest home that really switched a load off sees its own voltage rise by about
+<i>R</i><sub>d</sub>&Delta;<i>I</i> relative to its neighbours; a meter that only reports less does not.
+Suspects whose voltage rose by more than half of the expected amount are cleared.</li>
+<li><b>Whole feeder moving?</b> A frequency excursion above 80&nbsp;mHz or a transformer sag above 5&nbsp;% seen in
+step by all meters is a GRID_EVENT: the data is real and should be acted on.</li>
+<li><b>Anything else?</b> An Isolation Forest trained on clean evidence vectors flags UNEXPLAINED windows.</li>
+</ul>
+<figure><img src="../../results/figures/fig5_rule_ladder.png" alt="">
+<figcaption>Fig. 2. The rule ladder. Questions run in this order; the first positive answer sets the verdict.</figcaption></figure>
+<p>Once a meter is distrusted, its current is replaced by the missing transformer current
+(Kirchhoff's current law) so that it cannot spoil its neighbours' twin. All thresholds are
+calibrated on clean training hours only, as the 0.1&nbsp;% quantile of pulse matches and the
+99.9&nbsp;% quantile of residuals. Confidence is a logistic function of how far the deciding
+evidence lies beyond its threshold, <i>c</i>&nbsp;=&nbsp;1/(1+e<sup>&minus;(x&minus;&theta;)/s</sup>). Every
+verdict carries a sentence built from the same numbers, e.g. <em>&ldquo;Meter M07: replayed data. The
+wander is genuine but belongs to 1130&nbsp;s ago (match 0.90 at that delay, 0.07 now).&rdquo;</em> The
+evidence is the explanation; no post-hoc explainer is needed.</p>
+
+<h2>V. Governance and Shared Learning</h2>
+<p class="noind"><em>Who decides.</em> Quarantining a reading is reversible and harms nobody, so the AI may
+always stop trusting data on its own. Any action on a person (a bill, a fraud suspicion) or an asset
+(a crew dispatch) goes to a human. GRID_EVENT, STUCK and DRIFT may be AUTO above confidences of 0.80,
+0.90 and 0.95, with a one-click ASSIST band below; BIAS, FABRICATED, REPLAY and EQUIPMENT_FAULT are
+always HUMAN. Consecutive windows merge into incidents: the test set yields 94 incidents, of which 29
+are automatic, 1 is one-click and 64 are human. Over-trust is measured with canaries, i.e. planted
+known-answer cases (5&nbsp;% of the human queue), as in threat-image projection for airport
+screening; under-trust is the share of correct verdicts that operators overrode. Every decision,
+automatic or human, is appended to a SHA-256 hash-chained log [10], so editing any record breaks
+the chain.</p>
+<p><em>Shared learning.</em> Each feeder, factory or microgrid runs its own node. Nodes exchange the
+grid pulse (identical everywhere, hence not personal), grid-event attestations, noisy fingerprints
+of confirmed incidents (published only when <i>k</i>&nbsp;&ge;&nbsp;5, Laplace noise &epsilon;&nbsp;&asymp;&nbsp;1 per week)
+and calibration quantiles aggregated by median, which resists a poisoned peer. Raw 1&nbsp;s household
+power, which reveals presence and appliance use, never leaves a node. Shared pulses let nodes
+cross-check each other's reference; a dip confirmed by all nodes is grid-wide, one seen by a single
+node is local; the same fingerprint on several nodes reveals a coordinated campaign.</p>
+
+<h2>VI. Evaluation</h2>
+<h3>A. Benchmark</h3>
+<p class="noind">No public, fault-labelled 1&nbsp;s LV dataset exists for Tunisia, so we built a seeded
+simulator. Frequency and MV voltage follow Ornstein&ndash;Uhlenbeck processes (stationary frequency
+deviation about 20&nbsp;mHz); households combine base load, cycling air conditioners or heaters,
+fridges and cooking bursts; PV shares a cloud factor; and the radial voltage drop follows (2). Six
+one-hour episodes cover a summer evening, a heatwave, a Ramadan evening with the synchronised
+pre-iftar cooking surge and a winter morning. Two clean episodes are used for calibration only; the
+heatwave and Ramadan conditions never appear in training. The four test episodes contain 40
+injected data anomalies (stuck, drift of +3 to +8&nbsp;V, bias scaling to 0.4&ndash;0.7, fabricated data
+with a realistic 50&nbsp;Hz wander, replay of the meter's own data from 10&ndash;30&nbsp;min earlier), 4
+loose-connection faults (service resistance 0.04&nbsp;&rarr;&nbsp;0.5&nbsp;&Omega; with arcing) and 8 genuine grid
+events (180&nbsp;mHz dips, 10&nbsp;% sags): 11,340 scored windows.</p>
+
+<h3>B. Results</h3>
+<table>
+<caption>Table I. Window-level results on the test set</caption>
+<thead><tr><th>Metric</th><th class="r">NABDH</th><th class="r">Isolation Forest</th></tr></thead>
+<tbody>
+<tr><td>Precision</td><td class="r"><b>0.967</b></td><td class="r">0.084</td></tr>
+<tr><td>Recall</td><td class="r"><b>0.904</b></td><td class="r">0.052</td></tr>
+<tr><td>F1</td><td class="r"><b>0.934</b></td><td class="r">0.065</td></tr>
+<tr><td>False-positive rate (normal windows)</td><td class="r"><b>0.18&nbsp;%</b></td><td class="r">3.2&nbsp;%</td></tr>
+<tr><td>Grid-event windows called bad data</td><td class="r"><b>0.6&nbsp;%</b></td><td class="r">35&nbsp;%</td></tr>
+<tr><td>Time per window, 24 meters</td><td class="r">6&nbsp;ms</td><td class="r">&ndash;</td></tr>
+</tbody></table>
+<p class="noind">The baseline is an Isolation Forest on the same values and the same clean calibration
+hours. It flags 35&nbsp;% of genuine grid-event windows because a grid event is, by value, the most unusual
+thing that happens; NABDH accepts them because the pulse is intact and the whole feeder moves together.</p>
+<table>
+<caption>Table II. Per-class results (windows flagged, exact label, median latency)</caption>
+<thead><tr><th>Class</th><th class="r">Win.</th><th class="r">Flagged</th><th class="r">Exact</th><th class="r">Latency</th></tr></thead>
+<tbody>
+<tr><td>STUCK</td><td class="r">126</td><td class="r">100&nbsp;%</td><td class="r">100&nbsp;%</td><td class="r">50&nbsp;s</td></tr>
+<tr><td>FABRICATED</td><td class="r">121</td><td class="r">100&nbsp;%</td><td class="r">99&nbsp;%</td><td class="r">35&nbsp;s</td></tr>
+<tr><td>REPLAY</td><td class="r">115</td><td class="r">100&nbsp;%</td><td class="r">93&nbsp;%</td><td class="r">17&nbsp;s</td></tr>
+<tr><td>DRIFT</td><td class="r">96</td><td class="r">95&nbsp;%</td><td class="r">86&nbsp;%</td><td class="r">67&nbsp;s</td></tr>
+<tr><td>EQUIPMENT_FAULT</td><td class="r">56</td><td class="r">98&nbsp;%</td><td class="r">57&nbsp;%</td><td class="r">40&nbsp;s</td></tr>
+<tr><td>BIAS</td><td class="r">99</td><td class="r">46&nbsp;%</td><td class="r">43&nbsp;%</td><td class="r">52&nbsp;s</td></tr>
+<tr><td>GRID_EVENT (kept as real)</td><td class="r">537</td><td class="r">0.6&nbsp;%</td><td class="r">96&nbsp;%</td><td class="r">&ndash;</td></tr>
+</tbody></table>
+<figure><img src="../../results/figures/fig2_confusion_matrix.png" alt="">
+<figcaption>Fig. 3. Confusion matrix of NABDH verdicts on the test windows (rows: truth, columns: verdict).</figcaption></figure>
+<p>Every stuck, drift, fabricated and replay injection and every equipment fault was detected at
+least once. Two weaknesses are visible. Bias is caught in 46&nbsp;% of windows (5 of 8 injections):
+a meter drawing little power or exporting PV hides its bias inside the noise of the balance. Equipment
+faults are always flagged but 41&nbsp;% of their windows are labelled DRIFT, because when the house current
+barely changes, a series resistance and a sensor offset look alike. Both errors are safe in governance
+terms (the data is quarantined and the case is reviewed), but they are the first targets for
+improvement.</p>
+
+<h3>C. Interactive demonstrator</h3>
+<p class="noind">A browser port of the simulator and detector (same physics, same ladder, a 30&nbsp;s window re-checked
+every 2&nbsp;s, four times real time) runs a 3D street of 24 homes. A user chooses one of nine attacks or
+events and a house; the detector is never told the choice. An automated harness runs every attack on
+every house and long calm periods. All 16 eligible houses are caught for under-reporting (PV homes are
+excluded because their net demand is near zero), and the harness records zero false alarms on
+innocent houses in 72,000 checks. The Ohm's-law tie-breaker of Section&nbsp;IV removed the only false
+accusation observed before it was added, where an honest neighbour switched a load off in the same
+second as the theft began. A &ldquo;smart forger&rdquo; that copies the public frequency passes the grid-pulse
+test and is caught by the feeder pulse in 41&ndash;51&nbsp;s.</p>
+
+<h2>VII. Limitations</h2>
+<ul class="tight">
+<li><b>Simulated data.</b> Real feeders are noisier; thresholds must be recalibrated, and performance on
+real data is still to be measured with a public 1&nbsp;s frequency record and STEG-shaped load profiles.</li>
+<li><b>Sampling rate.</b> The method needs 1&nbsp;s V, I and f. Many installed meters report every 15&nbsp;min, so
+early deployments target feeders with power-quality or concentrator data.</li>
+<li><b>Trusted reference.</b> The transformer meter is assumed honest; peer cross-checks of the shared
+pulse are the planned defence when it is not.</li>
+<li><b>Single phase.</b> Three-phase unbalance, harmonics and MV faults are out of scope.</li>
+</ul>
+
+<h2>VIII. Conclusion</h2>
+<p class="noind">Physics gives every genuine LV measurement two watermarks for free: the grid pulse proves the
+moment and the feeder pulse proves the place. Combined with Ohm's and Kirchhoff's laws, they let a
+transparent rule ladder tell the grid misbehaving from the data misbehaving, and tell a broken sensor,
+an under-reporting meter and a dangerous connection apart, with explanations an operator can check by
+eye and a clear line on what the AI may do alone. On a demanding simulated benchmark this outperforms
+a value-based detector by an order of magnitude. Next steps are validation on real 1&nbsp;s feeder data,
+stronger bias and fault separation, and a multi-node prototype of the shared heartbeat.</p>
+
+<h2>References</h2>
+<ol class="refs">
+<li>C. Grigoras, &ldquo;Digital audio recording analysis: the Electric Network Frequency (ENF) criterion,&rdquo; <i>Int. J. Speech, Language and the Law</i>, vol. 12, no. 1, pp. 63&ndash;76, 2005.</li>
+<li>Y. Zhang, P. Markham, T. Xia, <i>et al.</i>, &ldquo;Wide-area frequency monitoring network (FNET) architecture and applications,&rdquo; <i>IEEE Trans. Smart Grid</i>, vol. 1, no. 2, pp. 159&ndash;167, 2010.</li>
+<li>Y. Cui, F. Bai, Y. Liu, <i>et al.</i>, &ldquo;Spatio-temporal characterization of synchrophasor data against spoofing attacks in smart grids,&rdquo; <i>IEEE Trans. Smart Grid</i>, 2019.</li>
+<li>Y. Mo and B. Sinopoli, &ldquo;Secure control against replay attacks,&rdquo; in <i>Proc. 47th Allerton Conf. Commun., Control, Comput.</i>, 2009, pp. 911&ndash;918.</li>
+<li>B. Satchidanandan and P. R. Kumar, &ldquo;Dynamic watermarking: active defense of networked cyber-physical systems,&rdquo; <i>Proc. IEEE</i>, vol. 105, no. 2, pp. 219&ndash;240, 2017.</li>
+<li>Y. Liu, P. Ning, and M. K. Reiter, &ldquo;False data injection attacks against state estimation in electric power grids,&rdquo; in <i>Proc. ACM CCS</i>, 2009, pp. 21&ndash;32.</li>
+<li>S. McLaughlin, D. Podkuiko, and P. McDaniel, &ldquo;Energy theft in the advanced metering infrastructure,&rdquo; in <i>Proc. CRITIS</i>, 2009, pp. 176&ndash;187.</li>
+<li>P. Jokar, N. Arianpoo, and V. C. M. Leung, &ldquo;Electricity theft detection in AMI using customers' consumption patterns,&rdquo; <i>IEEE Trans. Smart Grid</i>, vol. 7, no. 1, pp. 216&ndash;226, 2016.</li>
+<li>F. T. Liu, K. M. Ting, and Z.-H. Zhou, &ldquo;Isolation forest,&rdquo; in <i>Proc. IEEE ICDM</i>, 2008, pp. 413&ndash;422.</li>
+<li>B. Schneier and J. Kelsey, &ldquo;Secure audit logs to support computer forensics,&rdquo; <i>ACM Trans. Inf. Syst. Secur.</i>, vol. 2, no. 2, pp. 159&ndash;176, 1999.</li>
+<li>B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Ag&uuml;era y Arcas, &ldquo;Communication-efficient learning of deep networks from decentralized data,&rdquo; in <i>Proc. AISTATS</i>, 2017, pp. 1273&ndash;1282.</li>
+<li>Republic of Tunisia, Organic Law No. 2004-63 of 27 July 2004 on the protection of personal data.</li>
+</ol>
+</div>
+</body>
+</html>

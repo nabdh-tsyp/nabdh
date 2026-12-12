@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NABDH: Final Project Report</title>
+<style>
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; font-stretch: 75% 100%; }
+@font-face { font-family: "Manrope"; src: url(fonts/manrope.woff2) format("woff2"); font-weight: 200 800; }
+
+:root {
+  --ink: #1b1f2a; --ink2: #4a4f5c; --ink3: #7b7f89;
+  --paper: #fffdf9; --sand: #f4efe6; --sand2: #efe8dc; --hair: #ddd5c7;
+  --blue: #1f5fbf; --blue-t: #e8f0fb; --red: #d7263d; --red-t: #fbe9ec;
+  --amber: #c57f00; --amber-t: #fbf1dc; --violet: #5b4bc4; --violet-t: #eeebfa;
+  --green: #22875a; --green-t: #e4f3ec; --screen: #0d1116; --trace: #39d98a;
+}
+
+@page {
+  size: A4; margin: 22mm 18mm 20mm 18mm;
+  @top-left { content: "NABDH  ·  Final project report"; font: 600 7.5pt Manrope; color: #7b7f89; letter-spacing: .06em; text-transform: uppercase; vertical-align: bottom; padding-bottom: 4mm; }
+  @top-right { content: "TSYP14  ·  EnergyMind Tunisia"; font: 600 7.5pt Manrope; color: #7b7f89; letter-spacing: .06em; text-transform: uppercase; vertical-align: bottom; padding-bottom: 4mm; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 700 8pt Manrope; color: #1b1f2a; vertical-align: top; padding-top: 4mm; }
+  @bottom-left { content: "Anonymous submission"; font: 500 7.5pt Manrope; color: #7b7f89; vertical-align: top; padding-top: 4mm; }
+}
+@page cover { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+
+html { font-family: Manrope, "Segoe UI", sans-serif; font-size: 9.6pt; line-height: 1.58; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; }
+h1, h2, h3, .display { font-family: Bricolage, Manrope, sans-serif; letter-spacing: -.01em; }
+h2 { font-size: 13.5pt; font-weight: 700; margin: 16pt 0 5pt; break-after: avoid; display: flex; align-items: baseline; gap: 8pt; }
+h2 .k { font: 700 9pt Manrope; color: var(--blue); min-width: 22pt; }
+h3 { font-size: 10.5pt; font-weight: 700; margin: 11pt 0 3pt; break-after: avoid; }
+p { margin: 0 0 7pt; orphans: 3; widows: 3; }
+b, strong { font-weight: 750; }
+ul, ol { margin: 0 0 8pt 14pt; padding: 0; } li { margin-bottom: 3pt; } li::marker { color: var(--blue); }
+code { font-family: Consolas, monospace; font-size: 8.6pt; background: var(--sand); padding: .5pt 3pt; border-radius: 3pt; }
+pre { font-family: Consolas, monospace; font-size: 8pt; line-height: 1.5; background: var(--screen); color: #d9e2ea; padding: 10pt 12pt; border-radius: 6pt; white-space: pre-wrap; break-inside: avoid; margin: 4pt 0 10pt; }
+pre .c { color: #7f8b96; } pre .g { color: var(--trace); }
+.muted { color: var(--ink2); }
+.small { font-size: 8.4pt; }
+
+/* ---------- cover ---------- */
+.cover { page: cover; width: 210mm; height: 297mm; background: var(--screen); color: #fff; position: relative; overflow: hidden; break-after: page; }
+.cover .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 8mm 8mm; }
+.cover .inner { position: absolute; inset: 22mm 20mm 20mm 20mm; display: flex; flex-direction: column; }
+.cover .eyebrow { font: 700 8pt Manrope; letter-spacing: .16em; text-transform: uppercase; color: #9fb0c2; display: flex; justify-content: space-between; }
+.cover .title { margin-top: 38mm; }
+.cover .ar { font: 400 30pt "Segoe UI", sans-serif; color: var(--trace); line-height: 1; }
+.cover h1 { font-size: 78pt; font-weight: 800; line-height: .9; margin: 4mm 0 0; letter-spacing: -.03em; }
+.cover .sub { font: 500 18pt Bricolage; color: #dfe7ee; margin-top: 7mm; max-width: 140mm; line-height: 1.25; }
+.cover svg.ecg { position: absolute; left: 0; right: 0; top: 150mm; width: 210mm; height: 62mm; }
+.cover .kind { margin-top: auto; display: grid; grid-template-columns: 1.3fr 1fr; gap: 10mm; align-items: end; }
+.cover .kind .doc { font: 800 22pt Bricolage; line-height: 1.1; }
+.cover .kind .doc span { display: block; font: 600 9.5pt Manrope; color: #9fb0c2; margin-top: 3mm; letter-spacing: 0; }
+.cover .kind dl { margin: 0; font-size: 8.4pt; color: #c9d4de; display: grid; grid-template-columns: auto 1fr; gap: 2mm 5mm; border-left: 1px solid rgba(255,255,255,.18); padding-left: 6mm; }
+.cover dt { color: #7f8b96; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 7pt; padding-top: 1pt; }
+.cover dd { margin: 0; }
+
+/* ---------- front matter ---------- */
+.front { break-after: page; }
+.front .label { font: 700 7.5pt Manrope; letter-spacing: .14em; text-transform: uppercase; color: var(--blue); margin-bottom: 3mm; }
+.abstract { font-size: 10.4pt; line-height: 1.62; }
+.abstract p:first-of-type::first-line { font-weight: 700; }
+.glance { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin: 9mm 0 7mm; border-top: 2px solid var(--ink); }
+.glance div { padding: 4mm 3mm 0 0; }
+.glance b { display: block; font: 800 25pt Bricolage; line-height: 1; letter-spacing: -.02em; }
+.glance span { display: block; font-size: 7.8pt; color: var(--ink2); margin-top: 2mm; line-height: 1.35; }
+.glance em { font-style: normal; color: var(--ink3); }
+.deliv { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 4mm; }
+.deliv div { background: var(--sand); border-radius: 5pt; padding: 3.5mm; font-size: 8.2pt; line-height: 1.4; }
+.deliv b { display: block; font: 700 10pt Bricolage; margin-bottom: 1mm; }
+.toc { break-after: page; }
+.toc h1 { font-size: 30pt; font-weight: 800; margin: 0 0 8mm; }
+.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+.toc li { display: grid; grid-template-columns: 12mm 1fr auto; align-items: baseline; padding: 2.6mm 0; border-bottom: 1px solid var(--hair); margin: 0; }
+.toc li .n { font: 800 13pt Bricolage; color: var(--blue); }
+.toc li .t { font: 700 11pt Bricolage; }
+.toc li .t small { display: block; font: 500 8.2pt Manrope; color: var(--ink2); margin-top: .5mm; }
+.toc li .p { font: 700 10pt Manrope; color: var(--ink); }
+
+/* ---------- chapter opener ---------- */
+.chapter { break-before: page; }
+.opener { position: relative; padding: 0 0 5mm; margin-bottom: 5mm; border-bottom: 2px solid var(--ink); }
+.opener .num { font: 800 54pt Bricolage; line-height: .85; color: transparent; -webkit-text-stroke: 1.4px var(--blue); letter-spacing: -.03em; }
+.opener h1 { font-size: 25pt; font-weight: 800; line-height: 1.05; margin: 3mm 0 3mm; letter-spacing: -.02em; }
+.opener .lead { font-size: 10.6pt; line-height: 1.5; color: var(--ink2); max-width: 150mm; margin: 0; }
+.opener svg { position: absolute; right: 0; top: 0; width: 70mm; height: 20mm; }
+
+/* ---------- components ---------- */
+.callout { border-radius: 6pt; padding: 3.8mm 4.5mm; margin: 3mm 0 5mm; break-inside: avoid; background: var(--blue-t); border-left: 3pt solid var(--blue); }
+.callout .h { font: 800 7.3pt Manrope; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); margin-bottom: 1.2mm; }
+.callout p:last-child { margin-bottom: 0; }
+.callout.red { background: var(--red-t); border-color: var(--red); } .callout.red .h { color: var(--red); }
+.callout.amber { background: var(--amber-t); border-color: var(--amber); } .callout.amber .h { color: var(--amber); }
+.callout.green { background: var(--green-t); border-color: var(--green); } .callout.green .h { color: var(--green); }
+.callout.dark { background: var(--screen); color: #e6edf3; border-color: var(--trace); } .callout.dark .h { color: var(--trace); }
+.pull { font: 600 14pt Bricolage; line-height: 1.3; border-left: 3pt solid var(--blue); padding: 1mm 0 1mm 5mm; margin: 5mm 0 6mm; color: var(--ink); break-inside: avoid; }
+.quote { font-size: 9pt; background: var(--sand); border-radius: 6pt; padding: 3mm 4.5mm; margin: 2mm 0 4mm; break-inside: avoid; position: relative; }
+.quote::before { content: "NABDH says"; display: block; font: 800 6.8pt Manrope; letter-spacing: .12em; text-transform: uppercase; color: var(--ink3); margin-bottom: 1mm; }
+.eq { font-family: "Cambria Math", Cambria, "Times New Roman", serif; font-size: 11pt; text-align: center; margin: 3mm 0 4mm; padding: 3mm; background: var(--sand); border-radius: 6pt; break-inside: avoid; position: relative; }
+.eq .no { position: absolute; right: 4mm; top: 50%; transform: translateY(-50%); font: 600 8.5pt Manrope; color: var(--ink3); }
+.eq i { font-style: italic; }
+
+table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 2mm 0 5mm; break-inside: avoid; line-height: 1.4; }
+caption, .figcap { caption-side: top; text-align: left; font: 700 8pt Manrope; color: var(--ink); margin-bottom: 2mm; }
+caption span, .figcap span { color: var(--blue); margin-right: 2mm; }
+th { text-align: left; font: 800 7pt Manrope; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); border-bottom: 1.5px solid var(--ink); padding: 1.8mm 2mm; }
+td { border-bottom: 1px solid var(--hair); padding: 1.8mm 2mm; vertical-align: top; }
+tr:last-child td { border-bottom: 1.5px solid var(--ink); }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td.win { font-weight: 800; color: var(--blue); }
+.chip { display: inline-block; font: 800 6.6pt Manrope; letter-spacing: .06em; padding: .6mm 2mm; border-radius: 99px; color: #fff; text-transform: uppercase; white-space: nowrap; }
+.c-auto { background: var(--green); } .c-assist { background: var(--amber); } .c-human { background: var(--red); } .c-grid { background: var(--violet); } .c-ok { background: var(--ink3); }
+.v { font: 800 7.6pt Manrope; letter-spacing: .03em; }
+
+figure { margin: 3mm 0 6mm; break-inside: avoid; }
+figure .frame { background: #fff; border: 1px solid var(--hair); border-radius: 6pt; padding: 3mm; text-align: center; }
+figure .frame.shot { padding: 0; overflow: hidden; }
+figure img { max-width: 100%; display: block; margin: 0 auto; }
+figure .frame.shot img { width: 100%; }
+figcaption { font-size: 8pt; color: var(--ink2); margin-top: 2mm; line-height: 1.4; }
+figcaption b { color: var(--ink); }
+figcaption b span { color: var(--blue); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.two figure { margin-bottom: 3mm; }
+.quad { row-gap: 1mm; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.side { display: grid; grid-template-columns: 1fr 70mm; gap: 6mm; align-items: start; }
+
+/* pipeline */
+.pipe { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin: 4mm 0 6mm; break-inside: avoid; }
+.pipe div { position: relative; background: var(--sand); padding: 3mm 3mm 3mm 5mm; font-size: 7.6pt; line-height: 1.35; margin-right: 3mm; clip-path: polygon(0 0, calc(100% - 3mm) 0, 100% 50%, calc(100% - 3mm) 100%, 0 100%, 3mm 50%); }
+.pipe div:first-child { clip-path: polygon(0 0, calc(100% - 3mm) 0, 100% 50%, calc(100% - 3mm) 100%, 0 100%); padding-left: 3mm; }
+.pipe b { display: block; font: 800 8.8pt Bricolage; margin-bottom: 1mm; }
+.pipe div:nth-child(2) { background: #dfe9f7; } .pipe div:nth-child(3) { background: #d3e2f5; } .pipe div:nth-child(4) { background: #c5d9f2; }
+.pipe div:nth-child(5) { background: #b7cfee; } .pipe div:last-child { background: var(--ink); color: #fff; }
+
+/* verdict cards */
+.verdicts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 6mm; }
+.verdicts div { border: 1px solid var(--hair); border-top: 3pt solid var(--c); border-radius: 5pt; padding: 2.8mm; font-size: 7.6pt; line-height: 1.35; break-inside: avoid; background: #fff; }
+.verdicts b { display: block; font: 800 8pt Manrope; color: var(--c); letter-spacing: .02em; margin-bottom: 1mm; }
+.verdicts i { display: block; font-style: normal; color: var(--ink3); margin-top: 1.2mm; font-weight: 700; }
+
+/* ladder */
+.ladder { counter-reset: q; margin: 3mm 0 6mm; }
+.ladder div { display: grid; grid-template-columns: 9mm 1fr 42mm; gap: 3mm; align-items: center; padding: 2.4mm 0; border-bottom: 1px solid var(--hair); break-inside: avoid; }
+.ladder div::before { counter-increment: q; content: counter(q); font: 800 15pt Bricolage; color: var(--blue); }
+.ladder p { margin: 0; font-size: 8.6pt; } .ladder p b { font-family: Bricolage; font-size: 10pt; }
+.ladder .out { font-size: 7.6pt; color: var(--ink2); text-align: right; }
+
+/* bars */
+.bars { margin: 2mm 0 6mm; break-inside: avoid; }
+.bars .row { display: grid; grid-template-columns: 45mm 1fr; gap: 3mm; align-items: center; margin-bottom: 3.2mm; }
+.bars .lab { font-size: 8.2pt; font-weight: 700; }
+.bars .lab small { display: block; font-weight: 500; color: var(--ink3); font-size: 7.2pt; }
+.bars .track { display: grid; gap: 1mm; width: 84%; }
+.bars .bar { height: 4.4mm; border-radius: 2pt; position: relative; min-width: 1mm; }
+.bars .bar.a { background: var(--blue); } .bars .bar.b { background: #c9c2b4; }
+.bars .bar span { position: absolute; left: calc(100% + 2mm); top: 50%; transform: translateY(-50%); font: 800 7.6pt Manrope; white-space: nowrap; }
+.bars .bar.a span { color: var(--blue); } .bars .bar.b span { color: var(--ink3); }
+.legend { display: flex; gap: 6mm; font-size: 7.6pt; color: var(--ink2); margin-bottom: 3mm; }
+.legend i { display: inline-block; width: 3mm; height: 3mm; border-radius: 1pt; margin-right: 1.5mm; vertical-align: -.4mm; }
+
+/* governance columns */
+.routes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; margin: 3mm 0 6mm; }
+.routes div { border-radius: 6pt; padding: 4mm; break-inside: avoid; font-size: 8.2pt; line-height: 1.4; }
+.routes h3 { margin: 0 0 1mm; font-size: 13pt; }
+.routes .who { font: 800 7pt Manrope; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2mm; }
+.routes ul { margin: 2mm 0 0 3.5mm; }
+.r-auto { background: var(--green-t); } .r-auto .who, .r-auto h3 { color: var(--green); }
+.r-assist { background: var(--amber-t); } .r-assist .who, .r-assist h3 { color: var(--amber); }
+.r-human { background: var(--red-t); } .r-human .who, .r-human h3 { color: var(--red); }
+
+/* share / never */
+.share { display: grid; grid-template-columns: 1fr 1fr; gap: 4mm; margin: 3mm 0 6mm; }
+.share > div { border-radius: 6pt; padding: 4mm; break-inside: avoid; }
+.share .yes { background: var(--blue-t); } .share .no { background: var(--screen); color: #e6edf3; }
+.share h3 { margin: 0 0 2mm; font-size: 12pt; } .share .yes h3 { color: var(--blue); } .share .no h3 { color: var(--trace); }
+.share dl { margin: 0; font-size: 8pt; line-height: 1.38; } .share dt { font-weight: 800; margin-top: 2mm; } .share dd { margin: .5mm 0 0; color: inherit; opacity: .85; }
+
+.timeline { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; margin: 4mm 0 6mm; border-top: 2px solid var(--ink); break-inside: avoid; }
+.timeline div { padding: 3mm 3mm 0 0; font-size: 7.8pt; line-height: 1.38; position: relative; }
+.timeline div::before { content: ""; position: absolute; top: -2.2mm; left: 0; width: 3mm; height: 3mm; border-radius: 50%; background: var(--paper); border: 2px solid var(--blue); }
+.timeline b { display: block; font: 800 9.5pt Bricolage; margin-bottom: 1mm; }
+.timeline i { display: block; font-style: normal; font: 800 6.8pt Manrope; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 1mm; }
+
+.refs { font-size: 8.2pt; line-height: 1.45; margin-left: 0; list-style: none; counter-reset: r; }
+.refs li { display: grid; grid-template-columns: 9mm 1fr; margin-bottom: 1.4mm; }
+.refs li::before { counter-increment: r; content: "[" counter(r) "]"; font-weight: 800; color: var(--blue); }
+.back { break-before: page; height: 250mm; display: flex; flex-direction: column; justify-content: flex-end; }
+</style>
+</head>
+<body>
+
+<!-- ======================= COVER ======================= -->
+<section class="cover">
+  <div class="grid"></div>
+  <svg class="ecg" viewBox="0 0 840 248" preserveAspectRatio="none" aria-hidden="true">
+    <defs><linearGradient id="fade" x1="0" x2="1"><stop offset="0" stop-color="#39d98a" stop-opacity="0"/><stop offset=".25" stop-color="#39d98a"/><stop offset="1" stop-color="#39d98a"/></linearGradient></defs>
+    <polyline fill="none" stroke="#2c3a48" stroke-width="2" points="0,150 60,146 90,152 120,140 150,156 180,144 210,151 240,147 270,149 300,138 320,160 340,147 380,150 420,141 450,155 480,146 520,150 560,143 590,154 620,148 660,151 700,140 730,157 760,145 800,150 840,147"/>
+    <polyline fill="none" stroke="url(#fade)" stroke-width="3" stroke-linejoin="round" points="0,124 60,120 90,126 120,114 150,130 180,118 210,125 240,121 262,123 276,96 290,40 304,190 318,110 330,124 380,124 420,115 450,129 480,120 520,124 560,117 590,128 620,122 642,124 656,96 670,40 684,190 698,110 710,124 760,119 800,124 840,121"/>
+    <circle cx="840" cy="121" r="5" fill="#39d98a"/>
+  </svg>
+  <div class="inner">
+    <div class="eyebrow"><span>TSYP14 Technical Challenge</span><span>IEEE IES &amp; PES</span></div>
+    <div class="title">
+      <div class="ar">نبض</div>
+      <h1 class="display">NABDH</h1>
+      <div class="sub">The grid signs its own data. A pulse-based trust layer for Tunisia's low-voltage grid.</div>
+    </div>
+    <div class="kind">
+      <div class="doc">Final project report<span>EnergyMind Tunisia · Final phase · 12 December 2026</span></div>
+      <dl>
+        <dt>Track</dt><dd>Trustworthy AI for grid data</dd>
+        <dt>Code</dt><dd>github.com/nabdh-tsyp/nabdh</dd>
+        <dt>Demo</dt><dd>app/dist/nabdh-live.html (offline)</dd>
+        <dt>Authors</dt><dd>Anonymous submission</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= SUMMARY ======================= -->
+<section class="front">
+  <div class="label">Summary</div>
+  <div class="abstract">
+    <p>Automated grid decisions are only as good as the data behind them. NABDH ("pulse" in Arabic) checks every smart-meter reading before billing, forecasting or control systems act on it.</p>
+    <p>Grid frequency wobbles by a few millihertz every second, and every device on the synchronous grid sees the same wobble at the same instant. A real meter records this <b>grid pulse</b> simply by measuring, and meters on one transformer share a second, local <b>feeder pulse</b>. Invented or replayed data cannot carry today's pulse, however realistic its values look. On top of the pulse, Ohm's and Kirchhoff's laws tell a broken sensor, an under-reporting meter and a dangerous loose connection apart. Every minute of every meter gets one of eight verdicts, a confidence, a sentence an operator can check, and a route that keeps people in charge of anything that touches a customer or an asset.</p>
+  </div>
+  <div class="glance">
+    <div><b>0.97</b><span>precision<br><em>value-only baseline 0.08</em></span></div>
+    <div><b>0.90</b><span>recall<br><em>baseline 0.05</em></span></div>
+    <div><b>0.18%</b><span>false alarms on normal data<br><em>baseline 3.2%</em></span></div>
+    <div><b>0.6%</b><span>real grid events called bad data<br><em>baseline 35%</em></span></div>
+  </div>
+  <p class="small muted">Python benchmark: 4 one-hour test episodes, 24 meters at 1 Hz, 11,340 scored windows, no test data used for tuning. In the NABDH Live app, every attack is caught on every eligible house with 0 false alarms on innocent houses in 72,000 automated checks.</p>
+  <div class="label" style="margin-top:8mm">What we deliver</div>
+  <div class="deliv">
+    <div><b>Trust layer</b>Python package: simulator, attacks, pulse and physics checks, 8 verdicts, explanations, governance, audit log.</div>
+    <div><b>NABDH Live</b>One offline HTML file. Attack a 3D street, watch the investigation, take the human decision.</div>
+    <div><b>Benchmark</b>Seeded dataset, ground truth, calibrated thresholds, metrics, figures, executed notebook, tests.</div>
+    <div><b>Documents</b>This report, an IEEE-format paper, a demo video, governance and privacy designs.</div>
+  </div>
+</section>
+
+<!-- ======================= CONTENTS ======================= -->
+<section class="toc">
+  <h1>Contents</h1>
+  <ol>
+    <li><span class="n">01</span><span class="t">The problem<small>Why grid data needs a trust layer, and the mistake value-based detectors make</small></span><span class="p" data-for="c1">4</span></li>
+    <li><span class="n">02</span><span class="t">Scope and objectives<small>One smart-metered neighbourhood, seven measurable goals</small></span><span class="p" data-for="c2">5</span></li>
+    <li><span class="n">03</span><span class="t">The core idea: the grid's pulse<small>Two watermarks every genuine reading carries for free</small></span><span class="p" data-for="c3">6</span></li>
+    <li><span class="n">04</span><span class="t">System design<small>Physics witnesses, the rule ladder, eight verdicts, confidence and explanations</small></span><span class="p" data-for="c4">8</span></li>
+    <li><span class="n">05</span><span class="t">Data and attack simulation<small>A seeded Tunisian feeder, and why the test is fair</small></span><span class="p" data-for="c5">11</span></li>
+    <li><span class="n">06</span><span class="t">Results<small>Against a value-only baseline, per class, and where NABDH is weak</small></span><span class="p" data-for="c6">13</span></li>
+    <li><span class="n">07</span><span class="t">Human-AI governance<small>Who decides, canaries, the sealed log, fair wording</small></span><span class="p" data-for="c7">15</span></li>
+    <li><span class="n">08</span><span class="t">Shared learning across the noosphere<small>Share the heartbeat, not the household</small></span><span class="p" data-for="c8">17</span></li>
+    <li><span class="n">09</span><span class="t">The product: NABDH Live<small>An attackable digital twin for the jury, operators and students</small></span><span class="p" data-for="c9">19</span></li>
+    <li><span class="n">10</span><span class="t">Implementation and testing<small>Repository, trained calibration, tests, how to reproduce</small></span><span class="p" data-for="c10">21</span></li>
+    <li><span class="n">11</span><span class="t">Related work<small>What NABDH builds on, and what it adds</small></span><span class="p" data-for="c11">22</span></li>
+    <li><span class="n">12</span><span class="t">Business scope<small>Deployment path, costs, value</small></span><span class="p" data-for="c12">23</span></li>
+    <li><span class="n">13</span><span class="t">Limitations, risks and roadmap<small>What we have not proven yet, and what comes next</small></span><span class="p" data-for="c13">24</span></li>
+    <li><span class="n">&nbsp;</span><span class="t">References and glossary</span><span class="p" data-for="c14">25</span></li>
+  </ol>
+</section>
+
+<!-- ======================= 1 ======================= -->
+<section class="chapter" id="c1">
+  <div class="opener">
+    <div class="num">01</div>
+    <h1>The problem</h1>
+    <p class="lead">Tunisia's low-voltage grid is turning into a data system. The question is no longer whether we have data, but whether we can trust it before a machine acts on it.</p>
+  </div>
+  <p>Smart meters, rooftop PV (PROSOL Elec), home IoT and data concentrators now produce second-by-second streams that feed automatic decisions: bills, forecasts, demand response, voltage control. Every one of them silently assumes the data is true.</p>
+  <table>
+    <caption><span>Table 1.1</span>What goes wrong with grid data, and what it costs if nobody notices</caption>
+    <thead><tr><th>What goes wrong</th><th>Typical cause</th><th>Cost if the data is trusted</th></tr></thead>
+    <tbody>
+      <tr><td><b>Frozen sensor</b></td><td>firmware or communication failure</td><td>forecasts and settlements built on a constant</td></tr>
+      <tr><td><b>Drifting voltage reading</b></td><td>ageing transducer</td><td>wrong voltage control, false over-voltage alarms</td></tr>
+      <tr><td><b>Under-reporting meter</b></td><td>tampering or miscalibration</td><td>non-technical losses paid by every other customer</td></tr>
+      <tr><td><b>Fabricated readings</b></td><td>compromised meter or head-end system</td><td>any decision built on invented numbers</td></tr>
+      <tr><td><b>Replayed readings</b></td><td>attacker re-sends old genuine data</td><td>hides an outage, a theft or an intrusion behind normal-looking data</td></tr>
+      <tr><td><b>Loose or burnt connection</b></td><td>real equipment fault at the home</td><td>fire risk, often dismissed as "bad data"</td></tr>
+    </tbody>
+  </table>
+  <h2><span class="k">1.1</span>The hardest mistake is the opposite one</h2>
+  <p>When a power plant trips anywhere on the synchronous grid, frequency drops and every reading in the country looks unusual at the same second. When the MV network sags, every meter on the feeder reports a low voltage together. These readings are <b>true</b>, and they are exactly the readings an operator most needs to act on.</p>
+  <p>A detector that only looks at values cannot tell <b>the grid misbehaving</b> from <b>the data misbehaving</b>: in our benchmark, an Isolation Forest flags 35% of genuine grid-event windows as bad data and catches only 5% of real data problems.</p>
+  <h2><span class="k">1.2</span>Why existing answers are not enough</h2>
+  <ul>
+    <li><b>Machine-learning anomaly detectors</b> learn what "normal" looks like, so heatwaves, Ramadan evenings and grid events, which are rare but real, look abnormal.</li>
+    <li><b>Consumption-pattern theft detectors</b> flag homes that behave unusually. That can point at an honest family who simply changed habits.</li>
+    <li><b>Cryptographic signing</b> proves a message came from the meter, not that the meter measured the truth. NABDH adds what all of these lack: physical evidence that the reading was measured on this grid, at this moment, at this place.</li>
+  </ul>
+</section>
+
+<!-- ======================= 2 ======================= -->
+<section class="chapter" id="c2">
+  <div class="opener">
+    <div class="num">02</div>
+    <h1>Scope and objectives</h1>
+    <p class="lead">We protect one smart-metered residential neighbourhood, the slice of the grid where data grows fastest and where a wrong reading touches a family directly.</p>
+  </div>
+  <div class="side">
+    <div>
+      <p>The monitored system is an MV/LV transformer and the radial low-voltage feeder behind it: <b>24 single-phase smart meters</b>, eight of them with 3 kW rooftop PV. The transformer has its own meter, which serves as the trusted reference. All channels (voltage, current, active power, frequency) are sampled at <b>1 Hz</b>.</p>
+      <h3>In scope</h3>
+      <ul>
+        <li>trust in V, I, P and f at 1 Hz;</li>
+        <li>genuine grid events versus data problems;</li>
+        <li>data problems versus real equipment faults at the customer connection;</li>
+        <li>human escalation, explanation and audit;</li>
+        <li>a privacy-preserving design for many neighbourhoods.</li>
+      </ul>
+      <h3>Out of scope</h3>
+      <p>Three-phase unbalance, harmonics and power-quality indices, MV network faults and forecasting. NABDH protects the data those systems use; it does not replace them.</p>
+    </div>
+    <div class="callout">
+      <div class="h">Why this slice</div>
+      <p>It has the most data points and the least operator visibility.</p>
+      <p>A wrong reading here becomes a wrong bill, a wrong disconnection or a wrong accusation.</p>
+      <p>Rooftop PV makes "normal" harder to learn: net demand can be near zero or negative at noon.</p>
+    </div>
+  </div>
+  <table>
+    <caption><span>Table 2.1</span>Objectives, measurable targets and what we achieved</caption>
+    <thead><tr><th>Goal</th><th>Measurable target</th><th class="r">Result</th><th></th></tr></thead>
+    <tbody>
+      <tr><td><b>Detect problems</b></td><td>recall ≥ 0.85 on data anomalies and equipment faults</td><td class="r win">0.90</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Few false alarms</b></td><td>false-positive rate ≤ 1% on normal windows</td><td class="r win">0.18%</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Real events stay real</b></td><td>≤ 5% of genuine grid events flagged as data problems</td><td class="r win">0.6%</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Fast enough</b></td><td>median alarm ≤ 90 s; ≤ 1 s compute per minute of data</td><td class="r win">17–67 s · 6 ms</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Explain everything</b></td><td>every verdict has a confidence and a plain-language reason</td><td class="r win">100%</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Humans own consequences</b></td><td>every accusatory or asset action goes to a person</td><td class="r win">100%</td><td><span class="chip c-auto">met</span></td></tr>
+      <tr><td><b>Share safely</b></td><td>no raw consumption leaves a node</td><td class="r win">by design</td><td><span class="chip c-assist">shown in demo</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 3 ======================= -->
+<section class="chapter" id="c3">
+  <div class="opener">
+    <div class="num">03</div>
+    <h1>The core idea: the grid's pulse</h1>
+    <p class="lead">Physics gives every genuine reading two watermarks for free. One proves the moment it was measured, the other proves the place.</p>
+  </div>
+  <h2><span class="k">3.1</span>The grid pulse proves the moment</h2>
+  <p>Frequency on an AC grid follows the balance between generation and load. When load rises slightly faster than generation, the rotating machines slow down and frequency drops by a few millihertz; when generation leads, it rises. Millions of small load changes make this a random signal, and because all synchronous machines are locked together, <b>every point of the interconnection sees the same random signal at the same instant</b>.</p>
+  <p>Tunisia, Algeria and Morocco are synchronised with the Continental European grid through the Morocco–Spain interconnection (Libya is not). A meter in Sfax therefore records the same wobble as a meter in Tunis, Algiers or Lyon. Audio forensics has used this "electric network frequency" signature since the mid-2000s to prove when a recording was made [1]; NABDH uses it to prove when a meter reading was made.</p>
+  <h2><span class="k">3.2</span>The feeder pulse proves the place</h2>
+  <p>Every meter on the same transformer hangs off the same secondary winding, so MV-side voltage changes reach all of them together. After removing what each meter's own load explains (Ohm's law along the feeder), the remaining wobble is common to the whole feeder and to nobody else. A remote forger who copies the public frequency still cannot copy this local rhythm.</p>
+  <figure>
+    <div class="frame"><img src="../../results/figures/fig1_pulse_overlay.png" style="max-height:98mm" alt=""></div>
+    <figcaption><b><span>Figure 3.1</span> The pulse test.</b> Second-to-second frequency changes of the transformer reference and of three meters. The genuine meter follows the reference. Fabricated data has a realistic wobble that does not match. Replayed data matches the reference of an earlier moment, which reveals its age.</figcaption>
+  </figure>
+  <h2><span class="k">3.3</span>The pulse match</h2>
+  <p>We compare second-to-second <b>changes</b>, never raw values. A meter drifting by 5 V still has the right pulse; a fabricated stream sitting at a perfect 231 V does not. For one 60-second window <i>W</i>, the grid-pulse match of meter <i>k</i> is</p>
+  <div class="eq">ρ<sub>f,k</sub> = corr<sub>t∈W</sub>( Δf<sub>k</sub>(t), Δf<sub>T</sub>(t) )<span class="no">(3.1)</span></div>
+  <p>where <i>T</i> is the transformer. A genuine meter scores about 0.9 and invented data about 0. When the pulse is missing, NABDH searches the last 40 minutes of the reference for the delay that best explains the stream:</p>
+  <div class="eq">τ* = argmax<sub>τ ∈ [30 s, 40 min]</sub> corr( Δf<sub>k</sub>(t), Δf<sub>T</sub>(t − τ) )<span class="no">(3.2)</span></div>
+  <p>A match above 0.6 at τ* means <b>replay</b>, and τ* is the age of the replayed data. No match anywhere means <b>fabricated</b>.</p>
+</section>
+
+<!-- ======================= 4 ======================= -->
+<section class="chapter" id="c4">
+  <div class="opener">
+    <div class="num">04</div>
+    <h1>System design</h1>
+    <p class="lead">Two pulse tests and two physics witnesses feed a fixed ladder of six questions. The first question that finds a problem decides the verdict, its confidence, its explanation and who must act.</p>
+  </div>
+  <div class="pipe">
+    <div><b>1 Hz data</b>V, I, P, f from 24 meters and the transformer</div>
+    <div><b>Pulse tests</b>grid pulse, feeder pulse, frozen test, replay search</div>
+    <div><b>Physics</b>voltage twin (Ohm), energy balance (Kirchhoff)</div>
+    <div><b>Rule ladder</b>six questions, first answer decides</div>
+    <div><b>Verdict</b>8 classes, confidence, one-sentence reason</div>
+    <div><b>Governance</b>AUTO / ASSIST / HUMAN, sealed log</div>
+  </div>
+  <figure>
+    <div class="frame"><img src="../../results/figures/fig0_architecture.png" style="max-height:72mm" alt=""></div>
+    <figcaption><b><span>Figure 4.1</span> Architecture of one NABDH node.</b> Raw data enters; trusted data, verdicts, explanations, routed actions and sealed log entries leave. Only heartbeat signatures ever leave the node.</figcaption>
+  </figure>
+  <h2><span class="k">4.1</span>Witness 1: the voltage twin (Ohm's law)</h2>
+  <p>From the transformer voltage and every reported current, NABDH predicts what each meter's voltage must be. With segment resistance R<sub>seg</sub>, service-drop resistance R<sub>serv</sub> and D<sub>m</sub> the meters downstream of segment <i>m</i>:</p>
+  <div class="eq">V̂<sub>k</sub> = V<sub>T</sub> − Σ<sub>m≤k</sub> R<sub>seg</sub> · Σ<sub>j∈D<sub>m</sub></sub> I<sub>j</sub> − R<sub>serv</sub> · I<sub>k</sub><span class="no">(4.1)</span></div>
+  <p>The residual r<sub>k</sub> = V<sub>k</sub> − V̂<sub>k</sub> is compared with the median residual of the meter's upstream and downstream neighbours. A lying current shifts every downstream twin by the same step, which cancels out. A drifting sensor or a bad connection makes one meter stand out from <b>both</b> sides. The feeder pulse ρ<sub>v,k</sub> correlates ΔV<sub>k</sub> with ΔV̂<sub>k</sub>.</p>
+  <h2><span class="k">4.2</span>Witness 2: the energy balance (Kirchhoff)</h2>
+  <div class="eq">G(t) = P<sub>T</sub>(t) − Σ<sub>k</sub> P<sub>k</sub>(t) − L̂(t)<span class="no">(4.2)</span></div>
+  <p>The gap G stays near zero while every meter is honest (L̂ is the estimated cable loss). When a meter starts under-reporting, G jumps up <b>in the same second</b> that meter's reading drops, and by the same amount. That coincidence in time and size names the suspect.</p>
+
+  <h2><span class="k">4.3</span>The rule ladder</h2>
+  <p>Every window (60 s, re-checked every 30 s) passes six questions in a fixed order:</p>
+  <div class="ladder">
+    <div><p><b>Frozen?</b><br>Real mains voltage always moves. V and I that do not change for most of the window mean a stuck sensor.</p><span class="out"><span class="v" style="color:var(--amber)">STUCK</span></span></div>
+    <div><p><b>Pulse present?</b><br>Grid pulse and feeder pulse matches below their thresholds. Search the past for the delay.</p><span class="out"><span class="v" style="color:var(--red)">REPLAY</span> with the delay, else <span class="v" style="color:var(--red)">FABRICATED</span></span></div>
+    <div><p><b>Voltage where physics says?</b><br>Local twin residual. If it grows with the home's own current, the cause is a real series resistance.</p><span class="out"><span class="v" style="color:var(--amber)">DRIFT</span> or <span class="v" style="color:var(--red)">EQUIPMENT_FAULT</span></span></div>
+    <div><p><b>Does the energy add up?</b><br>A gap step matched in time and size to one meter's drop, confirmed by its voltage (4.4).</p><span class="out"><span class="v" style="color:var(--red)">BIAS</span></span></div>
+    <div><p><b>Is the whole feeder moving together?</b><br>Frequency excursion above 80 mHz or a transformer sag above 5%, seen in step by all meters.</p><span class="out"><span class="v" style="color:var(--violet)">GRID_EVENT</span>: data is real</span></div>
+    <div><p><b>Anything else odd?</b><br>Isolation Forest trained on clean evidence vectors, as a safety net.</p><span class="out"><span class="v" style="color:var(--ink2)">UNEXPLAINED</span> → human</span></div>
+  </div>
+
+  <h2><span class="k">4.4</span>Eight verdicts</h2>
+  <div class="verdicts">
+    <div style="--c:var(--ink3)"><b>NORMAL</b>Both pulses present, physics agrees.<i>Nobody acts</i></div>
+    <div style="--c:var(--violet)"><b>GRID_EVENT</b>Real dip or sag; the whole feeder moves together.<i>AUTO: alert operations</i></div>
+    <div style="--c:var(--amber)"><b>STUCK</b>Readings stop wobbling.<i>AUTO: quarantine, ticket</i></div>
+    <div style="--c:var(--amber)"><b>DRIFT</b>Pulse intact, voltage off the twin.<i>AUTO/ASSIST: correct</i></div>
+    <div style="--c:var(--red)"><b>BIAS</b>Energy gap opens at the second its reading drops.<i>HUMAN: inspection</i></div>
+    <div style="--c:var(--red)"><b>FABRICATED</b>No pulse at all, no match in the past.<i>HUMAN: security</i></div>
+    <div style="--c:var(--red)"><b>REPLAY</b>Pulse matches an earlier moment.<i>HUMAN: security</i></div>
+    <div style="--c:var(--red)"><b>EQUIPMENT_FAULT</b>Voltage sinks with the home's own current.<i>HUMAN: crew</i></div>
+  </div>
+
+  <h2><span class="k">4.5</span>Details that keep it robust</h2>
+  <div class="callout green">
+    <div class="h">New in the final phase: an Ohm's-law check against false accusations</div>
+    <p>If an honest neighbour switches a load off in the same second a theft begins, two readings drop together and the energy gap alone cannot tell which one lies. A home whose use really fell sees its own voltage <b>rise</b> by about R<sub>serv</sub>·ΔI compared with its neighbours; a meter that only <i>reports</i> less shows no such rise. Suspects whose voltage rose by more than half the expected amount are cleared. This removed the only false accusation found when we attacked all 24 houses.</p>
+  </div>
+  <ul>
+    <li><b>Changes, not values.</b> All checks compare changes across meters, so a real grid event moves every meter together and never looks like a sensor problem.</li>
+    <li><b>Kirchhoff imputation.</b> Once a meter is distrusted, its current is replaced by what the transformer says is missing, so it cannot spoil its neighbours' twin.</li>
+    <li><b>Calibration from clean data only.</b> Thresholds are the 0.1% quantile of pulse matches and the 99.9% quantile of residuals on clean training hours, so every threshold is a number an engineer can check.</li>
+  </ul>
+
+  <h2><span class="k">4.6</span>Confidence and explanation</h2>
+  <p>The evidence is the explanation. Confidence is a logistic function of how far the deciding measurement lies beyond its threshold, c = 1 / (1 + e<sup>−(x−θ)/s</sup>). Each verdict comes with one sentence built from the same numbers:</p>
+  <div class="quote">Meter M07: replayed data. The wobble is genuine but belongs to 1130 s ago (match 0.90 at that delay, 0.07 now). Old real readings are being re-sent as new ones.</div>
+  <p>We chose rule-backed scoring with physical thresholds on purpose. Tools such as SHAP or LIME explain a black box after the fact; NABDH has no black box to explain, and an operator can check every claim against a plot.</p>
+</section>
+
+<!-- ======================= 5 ======================= -->
+<section class="chapter" id="c5">
+  <div class="opener">
+    <div class="num">05</div>
+    <h1>Data and attack simulation</h1>
+    <p class="lead">No public, fault-labelled 1-second grid dataset exists for Tunisia, so we built a seeded simulator of a Tunisian feeder, and made the test as hard as we could.</p>
+  </div>
+  <p>The simulator (<code>nabdh/simulator.py</code>) models grid frequency and MV voltage as mean-reverting (Ornstein–Uhlenbeck) random processes, with a stationary frequency deviation of about 20 mHz. Households combine base load, cycling air conditioners or heaters, fridges and kettle or oven bursts; rooftop PV follows a shared cloud factor; and the radial voltage drop follows equation (4.1). Genuine events and faults happen <i>inside the physics</i>; data problems are injected on the <i>reported</i> values only.</p>
+  <table>
+    <caption><span>Table 5.1</span>Feeder parameters</caption>
+    <thead><tr><th>Parameter</th><th class="r">Value</th><th>Parameter</th><th class="r">Value</th></tr></thead>
+    <tbody>
+      <tr><td>Meters / with PV</td><td class="r">24 / 8 (3 kW)</td><td>Nominal voltage, frequency</td><td class="r">230 V, 50 Hz</td></tr>
+      <tr><td>Cable segment resistance</td><td class="r">0.005 Ω</td><td>Service drop resistance</td><td class="r">0.04 Ω</td></tr>
+      <tr><td>Transformer resistance</td><td class="r">0.004 Ω</td><td>Meter noise (V / I / f)</td><td class="r">30 mV / 0.2% / 1 mHz</td></tr>
+      <tr><td>Window / step</td><td class="r">60 s / 30 s</td><td>Replay search range</td><td class="r">30 s – 40 min</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <table>
+      <caption><span>Table 5.2</span>Episodes (1 hour each)</caption>
+      <thead><tr><th>Episode</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td>Summer evening</td><td>train (clean) + test</td></tr>
+        <tr><td>Winter morning</td><td>train (clean) + test</td></tr>
+        <tr><td>Summer heatwave</td><td>test only</td></tr>
+        <tr><td>Ramadan evening, cooking surge before iftar</td><td>test only</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <caption><span>Table 5.3</span>What the test set contains</caption>
+      <thead><tr><th>Item</th><th class="r">Count</th></tr></thead>
+      <tbody>
+        <tr><td>Injected data problems</td><td class="r">40</td></tr>
+        <tr><td>Real equipment faults</td><td class="r">4</td></tr>
+        <tr><td>Real grid events</td><td class="r">8</td></tr>
+        <tr><td>Scored meter-windows</td><td class="r">11,340</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <table>
+    <caption><span>Table 5.4</span>How each problem is produced</caption>
+    <thead><tr><th>Problem</th><th>How it is produced</th><th>Kind</th></tr></thead>
+    <tbody>
+      <tr><td><b>Stuck sensor</b></td><td>every channel repeats its value from the start of the fault</td><td><span class="chip c-assist">data</span></td></tr>
+      <tr><td><b>Drift</b></td><td>voltage offset ramps to +3 to +8 V</td><td><span class="chip c-assist">data</span></td></tr>
+      <tr><td><b>Bias</b></td><td>current and power scaled by 0.4 to 0.7 (tampering or miscalibration)</td><td><span class="chip c-human">data</span></td></tr>
+      <tr><td><b>Fabricated</b></td><td>synthetic V, P and a realistic 50 Hz wobble, made without grid access</td><td><span class="chip c-human">data</span></td></tr>
+      <tr><td><b>Replay</b></td><td>the meter's own genuine data from 10 to 30 minutes earlier</td><td><span class="chip c-human">data</span></td></tr>
+      <tr><td><b>Loose connection</b></td><td>service resistance 0.04 → 0.5 Ω with arcing</td><td><span class="chip c-human">real fault</span></td></tr>
+      <tr><td><b>Grid events</b></td><td>180 mHz frequency dip; 10% MV voltage sag for 20 s</td><td><span class="chip c-grid">real event</span></td></tr>
+    </tbody>
+  </table>
+  <div class="callout amber">
+    <div class="h">Why this is a fair test, even though it is simulated</div>
+    <ul style="margin-bottom:0">
+      <li>Thresholds and the Isolation Forest are learned from the two clean episodes only. The heatwave and Ramadan conditions never appear in training.</li>
+      <li>The forger gets every advantage: the right level, the right noise and a realistic 50 Hz wobble. Replayed data is the meter's own genuine recording.</li>
+      <li>Bias is mild (40–70% of the true value) and includes a PV home whose net power is near zero.</li>
+      <li>The baseline sees exactly the same data and calibration hours.</li>
+      <li>Everything is seeded: <code>python scripts/evaluate.py</code> reproduces every number in this report.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ======================= 6 ======================= -->
+<section class="chapter" id="c6">
+  <div class="opener">
+    <div class="num">06</div>
+    <h1>Results</h1>
+    <p class="lead">NABDH outperforms a value-only detector by an order of magnitude on every headline metric, and it keeps real grid events real.</p>
+  </div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>NABDH</span><span><i style="background:#c9c2b4"></i>Isolation Forest on values (baseline)</span></div>
+  <div class="bars">
+    <div class="row"><div class="lab">Precision<small>alarms that were right</small></div><div class="track"><div class="bar a" style="width:96.7%"><span>0.967</span></div><div class="bar b" style="width:8.4%"><span>0.084</span></div></div></div>
+    <div class="row"><div class="lab">Recall<small>problems caught</small></div><div class="track"><div class="bar a" style="width:90.4%"><span>0.904</span></div><div class="bar b" style="width:5.2%"><span>0.052</span></div></div></div>
+    <div class="row"><div class="lab">F1</div><div class="track"><div class="bar a" style="width:93.4%"><span>0.934</span></div><div class="bar b" style="width:6.5%"><span>0.065</span></div></div></div>
+    <div class="row"><div class="lab">Grid events called bad data<small>lower is better</small></div><div class="track"><div class="bar a" style="width:.6%"><span>0.6%</span></div><div class="bar b" style="width:35%"><span>35%</span></div></div></div>
+    <div class="row"><div class="lab">False alarms on normal data<small>lower is better · scale ×10</small></div><div class="track"><div class="bar a" style="width:1.8%"><span>0.18%</span></div><div class="bar b" style="width:32%"><span>3.2%</span></div></div></div>
+  </div>
+  <table>
+    <caption><span>Table 6.1</span>Headline results on 11,340 test windows</caption>
+    <thead><tr><th>Metric</th><th class="r">NABDH</th><th class="r">Isolation Forest</th></tr></thead>
+    <tbody>
+      <tr><td>Precision</td><td class="r win">0.967</td><td class="r">0.084</td></tr>
+      <tr><td>Recall</td><td class="r win">0.904</td><td class="r">0.052</td></tr>
+      <tr><td>F1</td><td class="r win">0.934</td><td class="r">0.065</td></tr>
+      <tr><td>True / false positives</td><td class="r win">554 / 19</td><td class="r">32 / 347</td></tr>
+      <tr><td>False-positive rate on normal windows</td><td class="r win">0.18%</td><td class="r">3.2%</td></tr>
+      <tr><td>Genuine grid-event windows flagged as bad data</td><td class="r win">0.6%</td><td class="r">35%</td></tr>
+      <tr><td>Compute, one window of all 24 meters</td><td class="r">6 ms</td><td class="r">–</td></tr>
+    </tbody>
+  </table>
+  <div class="callout">
+    <div class="h">Why the baseline fails</div>
+    <p>A grid event is, by value, the most unusual thing that happens on a feeder, so a value-based detector flags it. A good forgery is, by value, perfectly ordinary, so the detector lets it through. NABDH looks at <i>how the values move with the grid</i>, which reverses both mistakes.</p>
+  </div>
+  <table>
+    <caption><span>Table 6.2</span>Results per class</caption>
+    <thead><tr><th>Class</th><th class="r">Windows</th><th class="r">Flagged</th><th class="r">Exact label</th><th class="r">Caught</th><th class="r">Median latency</th></tr></thead>
+    <tbody>
+      <tr><td><span class="v" style="color:var(--amber)">STUCK</span></td><td class="r">126</td><td class="r">100%</td><td class="r">100%</td><td class="r">8 / 8</td><td class="r">50 s</td></tr>
+      <tr><td><span class="v" style="color:var(--red)">FABRICATED</span></td><td class="r">121</td><td class="r">100%</td><td class="r">99%</td><td class="r">8 / 8</td><td class="r">35 s</td></tr>
+      <tr><td><span class="v" style="color:var(--red)">REPLAY</span></td><td class="r">115</td><td class="r">100%</td><td class="r">93%</td><td class="r">8 / 8</td><td class="r">17 s</td></tr>
+      <tr><td><span class="v" style="color:var(--amber)">DRIFT</span></td><td class="r">96</td><td class="r">95%</td><td class="r">86%</td><td class="r">8 / 8</td><td class="r">67 s</td></tr>
+      <tr><td><span class="v" style="color:var(--red)">EQUIPMENT_FAULT</span></td><td class="r">56</td><td class="r">98%</td><td class="r">57%</td><td class="r">4 / 4</td><td class="r">40 s</td></tr>
+      <tr><td><span class="v" style="color:var(--red)">BIAS</span></td><td class="r">99</td><td class="r">46%</td><td class="r">43%</td><td class="r">5 / 8</td><td class="r">52 s</td></tr>
+      <tr><td><span class="v" style="color:var(--violet)">GRID_EVENT</span> (must stay real)</td><td class="r">537</td><td class="r">0.6%</td><td class="r">96%</td><td class="r">–</td><td class="r">–</td></tr>
+    </tbody>
+  </table>
+  <div class="two">
+    <figure><div class="frame"><img src="../../results/figures/fig2_confusion_matrix.png" style="max-height:72mm" alt=""></div>
+      <figcaption><b><span>Figure 6.1</span> Confusion matrix.</b> Rows are the truth, columns the verdict.</figcaption></figure>
+    <figure><div class="frame"><img src="../../results/figures/fig4_timeline.png" style="max-height:72mm" alt=""></div>
+      <figcaption><b><span>Figure 6.2</span> One test episode.</b> Injections and real events (top) against NABDH's verdicts (bottom).</figcaption></figure>
+  </div>
+  <h2><span class="k">6.1</span>Where NABDH is weak</h2>
+  <div class="two">
+    <div class="callout red" style="margin-top:0">
+      <div class="h">Bias: 46% of windows</div>
+      <p>5 of 8 injections caught. A meter that draws little power, or exports PV, hides its bias inside the noise of the energy balance.</p>
+    </div>
+    <div class="callout red" style="margin-top:0">
+      <div class="h">Faults labelled as drift: 41%</div>
+      <p>Every fault is flagged, but when the home's current barely changes, a loose connection and a drifting sensor look alike.</p>
+    </div>
+  </div>
+  <p>Both errors are safe in governance terms: the data is quarantined and a person reviews it. Both are the first targets for further work, using longer evidence windows and the meter's voltage response to its own load steps.</p>
+</section>
+
+<!-- ======================= 7 ======================= -->
+<section class="chapter" id="c7">
+  <div class="opener">
+    <div class="num">07</div>
+    <h1>Human-AI governance</h1>
+    <p class="lead">The AI may always stop trusting data on its own, because that is reversible and harms no one. Any action that touches a person or an asset goes to a human.</p>
+  </div>
+  <div class="routes">
+    <div class="r-auto"><div class="who">AI acts, logs, can be reversed</div><h3>AUTO</h3>No operator effort; appears in the daily digest.
+      <ul><li>Grid event, confidence ≥ 0.80</li><li>Stuck sensor, ≥ 0.90</li><li>Drift correction, ≥ 0.95</li></ul></div>
+    <div class="r-assist"><div class="who">AI prepares, person clicks</div><h3>ASSIST</h3>Seconds of operator effort; one-click confirm or reject.
+      <ul><li>Stuck sensor, 0.60 – 0.90</li><li>Drift correction, 0.70 – 0.95</li></ul></div>
+    <div class="r-human"><div class="who">Person decides, AI shows evidence</div><h3>HUMAN</h3>Minutes of operator effort; data is quarantined meanwhile.
+      <ul><li>Bias, fabricated, replay: always</li><li>Equipment fault: always</li><li>Unexplained, low confidence</li></ul></div>
+  </div>
+  <table>
+    <caption><span>Table 7.1</span>Policy per verdict (versioned in <code>nabdh/governance.py</code>)</caption>
+    <thead><tr><th>Verdict</th><th>Action</th><th class="r">AUTO if ≥</th><th class="r">ASSIST if ≥</th><th>Otherwise</th></tr></thead>
+    <tbody>
+      <tr><td class="v" style="color:var(--violet)">GRID_EVENT</td><td>accept data, alert operations</td><td class="r">0.80</td><td class="r">0.00</td><td></td></tr>
+      <tr><td class="v" style="color:var(--amber)">STUCK</td><td>quarantine, maintenance ticket</td><td class="r">0.90</td><td class="r">0.60</td><td><span class="chip c-human">human</span></td></tr>
+      <tr><td class="v" style="color:var(--amber)">DRIFT</td><td>offset correction, recalibration</td><td class="r">0.95</td><td class="r">0.70</td><td><span class="chip c-human">human</span></td></tr>
+      <tr><td class="v" style="color:var(--red)">BIAS</td><td>quarantine billing data, field inspection</td><td class="r">never</td><td class="r">never</td><td><span class="chip c-human">human</span></td></tr>
+      <tr><td class="v" style="color:var(--red)">FABRICATED, REPLAY</td><td>quarantine, security incident</td><td class="r">never</td><td class="r">never</td><td><span class="chip c-human">human</span></td></tr>
+      <tr><td class="v" style="color:var(--red)">EQUIPMENT_FAULT</td><td>crew to the customer connection</td><td class="r">never</td><td class="r">never</td><td><span class="chip c-human">human</span></td></tr>
+    </tbody>
+  </table>
+  <p><b>Incidents, not windows.</b> Consecutive windows of the same meter and verdict merge into one ticket, and a grid event is one feeder-wide incident. On the test set this gives <b>94 incidents</b>: 29 handled automatically (8 grid events, 8 stuck sensors, 13 drift corrections), 1 one-click approval and 64 human decisions.</p>
+  <h2><span class="k">7.1</span>Measuring over-trust and under-trust</h2>
+  <p><b>Over-trust</b> (approving whatever the AI says) is measured with <b>canaries</b>: 5% of the human queue are planted known-answer cases, the same idea airport X-ray screening uses with threat image projection. Canaries are tagged in the log and never reach billing or crews. <b>Under-trust</b> is the share of correct verdicts that operators overrode, found later by field inspection. If over-trust rises, the interface hides the AI's recommendation until the operator has judged the evidence plot; if under-trust rises, the team reviews the explanations for those cases.</p>
+  <h2><span class="k">7.2</span>A log nobody can quietly rewrite</h2>
+  <p>Every decision, automatic or human, is appended to a log in which each record holds the evidence, the explanation, the route, the action and the SHA-256 hash of the previous record [10]. Editing or deleting any past record breaks the chain, and <code>nabdh.audit.verify()</code> names the first broken record. Responsibility follows the route: for AUTO, the team that approved the thresholds; for ASSIST and HUMAN, the operator who clicked, with the evidence they saw stored next to their decision.</p>
+  <div class="callout green">
+    <div class="h">Fair wording, by design</div>
+    <p>NABDH never says a family is stealing. The bias verdict reads <i>"House 15's meter reports less than the home uses"</i>, states that tampering and a faulty meter look the same in the data, and asks a person to check before anyone is billed or blamed.</p>
+  </div>
+  <figure>
+    <div class="frame"><img src="../../results/figures/fig6_operator_console.png" style="max-height:88mm" alt=""></div>
+    <figcaption><b><span>Figure 7.1</span> Operator console design</b>, filled with a real replay incident from the test run: verdict, reason, evidence plot and decision buttons on one screen.</figcaption>
+  </figure>
+</section>
+
+<!-- ======================= 8 ======================= -->
+<section class="chapter" id="c8">
+  <div class="opener">
+    <div class="num">08</div>
+    <h1>Shared learning across the noosphere</h1>
+    <p class="lead">Each neighbourhood, factory or microgrid runs its own node and keeps its own data. Nodes share the heartbeat, never the household.</p>
+  </div>
+  <div class="share">
+    <div class="yes"><h3>Shared between nodes</h3><dl>
+      <dt>Grid pulse (1 Hz frequency)</dt><dd>Identical everywhere on the grid, so it says nothing about anyone. Peers use it to check each other's reference.</dd>
+      <dt>Grid-event attestations</dt><dd>"Confirmed by 5 of 5 nodes" makes a dip a trusted grid event; a dip seen by one node points at that node.</dd>
+      <dt>Fingerprints of confirmed incidents</dt><dd>How an attack looks, with no meter ID or reading. Published only when k ≥ 5, with Laplace noise (ε ≈ 1 per week).</dd>
+      <dt>Calibration statistics</dt><dd>Aggregated by median, so a new node starts fast and a poisoned node cannot drag the result.</dd></dl></div>
+    <div class="no"><h3>Never leaves a node</h3><dl>
+      <dt>Raw per-meter V, I, P</dt><dd>At 1 Hz, household power reveals presence, sleep, cooking times and appliances. It is personal data under Tunisian Organic Law 2004-63 [12].</dd>
+      <dt>Meter IDs, addresses, billing</dt><dd>Identify customers.</dd>
+      <dt>Local topology</dt><dd>Maps the grid for attackers.</dd>
+      <dt>Individual operator decisions</dt><dd>Only counts of over-trust and under-trust are shared.</dd></dl></div>
+  </div>
+  <p>Messages are JSON, signed with each node's Ed25519 key, sent over MQTT with TLS. A replay fingerprint, for example, carries only the evidence numbers and a bucketed delay:</p>
+  <pre>{"type": "fingerprint", "node": "N-SFX-014", "verdict": "REPLAY", "count": 6,
+ "features": {"f_corr": 0.08, "v_corr": 0.11, "replay_corr": 0.91,
+              "replay_lag_bucket": "15-30 min"}, "noise": "laplace(eps=1.0)"}</pre>
+  <h2><span class="k">8.1</span>Four collective defences</h2>
+  <div class="timeline" style="grid-template-columns:repeat(4,1fr)">
+    <div><i>Defence 1</i><b>Cross-check references</b>A node whose transformer loses the shared pulse is itself broken or attacked; peers flag it.</div>
+    <div><i>Defence 2</i><b>Confirm events</b>A dip seen by every node at the same second is grid-wide; seen by one, it is local.</div>
+    <div><i>Defence 3</i><b>Find campaigns</b>The same fingerprint in several cities within a day becomes one security incident.</div>
+    <div><i>Defence 4</i><b>Share thresholds</b>Median of node statistics with a reputation weight.</div>
+  </div>
+  <div class="two">
+    <figure><div class="frame shot"><img src="img/globe.jpg" alt=""></div>
+      <figcaption><b><span>Figure 8.1</span> The synchronous area.</b> NABDH Live opens the network view with a flight from the globe down to Tunisia.</figcaption></figure>
+    <figure><div class="frame shot"><img src="img/cities_campaign.jpg" alt=""></div>
+      <figcaption><b><span>Figure 8.2</span> One attacker, three cities.</b> Shared fingerprints reveal a campaign while 0 household readings are shared.</figcaption></figure>
+  </div>
+</section>
+
+<!-- ======================= 9 ======================= -->
+<section class="chapter" id="c9">
+  <div class="opener">
+    <div class="num">09</div>
+    <h1>The product: NABDH Live</h1>
+    <p class="lead">An attackable digital twin of a street in Sfax. Anyone can attack it and watch NABDH find the attack, explain it and ask a person to decide.</p>
+  </div>
+  <figure><div class="frame shot"><img src="img/street.jpg" style="max-height:78mm;object-fit:cover" alt=""></div>
+    <figcaption><b><span>Figure 9.1</span> The street.</b> 24 homes, their transformer, the heart monitor comparing the selected home with the grid, and the attack bar.</figcaption></figure>
+  <p>NABDH Live is <b>one HTML file</b> of about 4 MB. It works offline from a USB stick in any recent browser, with nothing to install. A seven-step story explains the idea in plain words, then the jury takes control.</p>
+  <table>
+    <caption><span>Table 9.1</span>What the jury can do</caption>
+    <thead><tr><th>Button</th><th>What really happens</th><th>What NABDH concludes</th></tr></thead>
+    <tbody>
+      <tr><td><b>Fake data</b></td><td>the meter sends invented numbers</td><td>readings it did not measure</td></tr>
+      <tr><td><b>Replay</b></td><td>the meter re-sends its own readings from 5–15 min ago</td><td>old readings re-sent, with the exact delay</td></tr>
+      <tr><td><b>Freeze</b></td><td>the reading stops changing</td><td>frozen sensor</td></tr>
+      <tr><td><b>Steal power</b></td><td>the meter reports 30% of what the home uses</td><td>meter reports less than the home uses</td></tr>
+      <tr><td><b>Drift</b></td><td>the voltage reading creeps up</td><td>sensor drifting</td></tr>
+      <tr><td><b>Smart forger</b></td><td>fake data that copies the public grid frequency</td><td>forged: the local voltage gives it away</td></tr>
+      <tr><td><b>Loose wire</b></td><td>a real bad joint: voltage drops, sparks</td><td>real electrical problem, data is honest</td></tr>
+      <tr><td><b>Power-plant trip, voltage dip</b></td><td>a real grid-wide event</td><td>real grid event: trust the data</td></tr>
+    </tbody>
+  </table>
+  <div class="two quad">
+    <figure><div class="frame shot"><img src="img/steal.jpg" alt=""></div>
+      <figcaption><b><span>Figure 9.2</span> Under-reporting caught.</b> The investigation panel: timeline, clue chart, evidence checklist, confidence and the decision to send an inspector.</figcaption></figure>
+    <figure><div class="frame shot"><img src="img/trip.jpg" alt=""></div>
+      <figcaption><b><span>Figure 9.3</span> A power-plant trip.</b> Every home moves together, so the data is trusted and operations are alerted.</figcaption></figure>
+  
+    <figure><div class="frame shot"><img src="img/forger.jpg" alt=""></div>
+      <figcaption><b><span>Figure 9.4</span> Smart forger.</b> It copies the public frequency, but not the street's own voltage rhythm.</figcaption></figure>
+    <figure><div class="frame shot"><img src="img/log_tamper.jpg" alt=""></div>
+      <figcaption><b><span>Figure 9.5</span> The sealed log.</b> Changing an old decision breaks the seal at once.</figcaption></figure>
+  </div>
+  <h2><span class="k">9.1</span>Design principles</h2>
+  <div class="three">
+    <div class="callout" style="margin:0"><div class="h">NABDH is never told</div><p>A house changes colour only when the detector itself decides. The attack choice never reaches the detector.</p></div>
+    <div class="callout" style="margin:0"><div class="h">Same science</div><p><code>sim.js</code> and <code>detector.js</code> port the Python physics and rule ladder. Time runs 4× faster with a 30 s window, so verdicts come in 5–15 s on stage.</p></div>
+    <div class="callout" style="margin:0"><div class="h">Plain words</div><p>"Heartbeat", "in step", "fake data". Every verdict is one sentence, readable by non-native English speakers.</p></div>
+  </div>
+</section>
+
+<!-- ======================= 10 ======================= -->
+<section class="chapter" id="c10">
+  <div class="opener">
+    <div class="num">10</div>
+    <h1>Implementation and testing</h1>
+    <p class="lead">Everything in this report can be rebuilt from the public repository with four commands, and every claim about the app is checked by an automated harness.</p>
+  </div>
+  <pre><span class="g">nabdh/</span>      simulator · injectors · pulse · physics · detector · explain · governance · audit
+<span class="g">scripts/</span>    generate_dataset.py · evaluate.py · make_figures.py · build_final_docs.py
+<span class="g">notebooks/</span>  NABDH_demo.ipynb, executed walkthrough
+<span class="g">data/</span>       benchmark dataset, ground truth, data card
+<span class="g">results/</span>    metrics, thresholds (the trained calibration), decision log, figures
+<span class="g">app/</span>        NABDH Live: src/, test/, dist/nabdh-live.html
+<span class="g">tests/</span>      physics and guarantee checks
+<span class="g">docs/</span>       proposal, governance, noosphere, related work, final report and paper</pre>
+  <div class="callout">
+    <div class="h">Where the trained model is</div>
+    <p>NABDH's model is its calibration: the thresholds in <code>results/thresholds.json</code> and the Isolation Forest fitted on clean windows. Both are rebuilt bit-for-bit by <code>scripts/evaluate.py</code>.</p>
+  </div>
+  <table>
+    <caption><span>Table 10.1</span>Automated tests</caption>
+    <thead><tr><th>Test</th><th>What it checks</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td><code>pytest</code></td><td>energy balance and voltage twin close on clean data; pulse present; replay delay recovered; fabricated and frozen detected; Kirchhoff imputation; high-risk verdicts always go to a human; log tampering detected</td><td class="win">9 / 9 pass</td></tr>
+      <tr><td><code>npm test</code></td><td>every attack on four houses, plus calm periods</td><td class="win">40 / 40 correct · 0 false alarms in 72,000 checks</td></tr>
+      <tr><td><code>all_houses.mjs</code></td><td>every attack on all 24 houses</td><td class="win">theft caught on 16 / 16 eligible homes · 0 innocent homes flagged</td></tr>
+    </tbody>
+  </table>
+  <h2><span class="k">10.1</span>Reproduce everything</h2>
+  <pre><span class="c"># Python trust layer and benchmark</span>
+pip install -r requirements.txt
+python scripts/generate_dataset.py     <span class="c"># rebuilds data/ (seeded)</span>
+python scripts/evaluate.py             <span class="c"># calibrates, detects, scores, writes results/</span>
+python scripts/make_figures.py
+python -m pytest -q
+<span class="c"># NABDH Live</span>
+cd app &amp;&amp; npm install &amp;&amp; npm test &amp;&amp; npm run build</pre>
+</section>
+
+<!-- ======================= 11 ======================= -->
+<section class="chapter" id="c11">
+  <div class="opener">
+    <div class="num">11</div>
+    <h1>Related work</h1>
+    <p class="lead">NABDH builds on published ideas and does not claim to be first to use them. Its contribution is where and how it combines them.</p>
+  </div>
+  <table>
+    <caption><span>Table 11.1</span>What NABDH builds on, and what it adds</caption>
+    <thead><tr><th style="width:30%">Prior work</th><th style="width:35%">What it does</th><th>What NABDH adds</th></tr></thead>
+    <tbody>
+      <tr><td><b>ENF forensics</b> [1]</td><td>dates audio recordings from the mains hum they captured</td><td>the same physical fact applied to meter readings</td></tr>
+      <tr><td><b>FNET / GridEye</b> [2]</td><td>cheap distribution-level recorders carry grid-wide frequency</td><td>uses that signal as a reference for trust, not only monitoring</td></tr>
+      <tr><td><b>Cui et al.</b> [3], the closest work</td><td>ENF spatio-temporal signature detects spoofed PMU data on the transmission grid</td><td>ordinary 1 s smart meters on an LV feeder; a second, local voltage fingerprint; replay vs fabrication with the delay</td></tr>
+      <tr><td><b>Replay watermarking</b> [4, 5]</td><td>injects a random watermark into a control loop</td><td>no injected signal: the grid's own wobble is a free watermark</td></tr>
+      <tr><td><b>False data injection</b> [6]</td><td>shows attacks that bypass state-estimation bad-data checks</td><td>physical coincidence tests per meter at the LV level</td></tr>
+      <tr><td><b>Theft detection</b> [7, 8]</td><td>learns consumption patterns; can flag honest homes</td><td>names a meter only on a same-second energy gap plus an Ohm's-law confirmation</td></tr>
+      <tr><td><b>Isolation Forest</b> [9]</td><td>unsupervised anomaly detection</td><td>our safety net and our baseline</td></tr>
+      <tr><td><b>Secure audit logs</b> [10]</td><td>hash chains make tampering evident</td><td>every AI and human decision sealed, shown live</td></tr>
+      <tr><td><b>Federated learning</b> [11]</td><td>learn from data that stays local</td><td>share signatures and statistics, never household readings</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ======================= 12 ======================= -->
+<section class="chapter" id="c12">
+  <div class="opener">
+    <div class="num">12</div>
+    <h1>Business scope</h1>
+    <p class="lead">NABDH is software only. It runs on data that power-quality analysers, substation monitoring and advanced concentrators already produce.</p>
+  </div>
+  <p>A pilot starts with the transformer meter and the meters that can stream at 1 s, on an edge PC at the substation or in a utility cloud. The figures below are planning estimates, to be refined during a pilot.</p>
+  <table>
+    <caption><span>Table 12.1</span>Cost model (estimates)</caption>
+    <thead><tr><th>Item</th><th>Estimate</th></tr></thead>
+    <tbody>
+      <tr><td>Pilot integration (2 engineers, 4 months, 50 feeders)</td><td>60,000 to 90,000 TND one-off</td></tr>
+      <tr><td>Compute</td><td>under 1 TND per feeder per month (6 ms per minute of data)</td></tr>
+      <tr><td>Continuous training</td><td>automatic weekly recalibration; 0.5 FTE data engineer per 1,000 feeders</td></tr>
+      <tr><td>Operator training and canary programme</td><td>2 days per control-room team</td></tr>
+      <tr><td>Licence model</td><td>per monitored feeder per month, about 15 to 25 TND</td></tr>
+    </tbody>
+  </table>
+  <div class="three">
+    <div class="callout" style="margin:0"><div class="h">Value 1</div><p><b>Fewer wrong automated actions</b> on bad data: no bill, forecast or control decision built on invented numbers.</p></div>
+    <div class="callout" style="margin:0"><div class="h">Value 2</div><p><b>Earlier detection of meter tampering</b>, reducing non-technical losses without accusing honest families.</p></div>
+    <div class="callout" style="margin:0"><div class="h">Value 3</div><p><b>Earlier crew dispatch</b> to dangerous loose connections that would otherwise be dismissed as bad data.</p></div>
+  </div>
+</section>
+
+<!-- ======================= 13 ======================= -->
+<section class="chapter" id="c13">
+  <div class="opener">
+    <div class="num">13</div>
+    <h1>Limitations, risks and roadmap</h1>
+    <p class="lead">We state plainly what is not yet proven, and what we would do next.</p>
+  </div>
+  <table>
+    <caption><span>Table 13.1</span>Limitations and how we would address them</caption>
+    <thead><tr><th style="width:24%">Limitation</th><th>Why it matters</th><th>Mitigation</th></tr></thead>
+    <tbody>
+      <tr><td><b>Simulated data</b></td><td>real feeders are noisier; numbers will drop</td><td>recalibrate on real 1 s frequency records and STEG-shaped profiles; measure the drop in a pilot</td></tr>
+      <tr><td><b>Needs 1-second data</b></td><td>many installed meters report every 15 minutes</td><td>start on feeders with power-quality or concentrator data</td></tr>
+      <tr><td><b>Trusted reference</b></td><td>we assume the transformer meter is honest</td><td>cross-check it against peers' shared pulse</td></tr>
+      <tr><td><b>Forger with local voltage</b></td><td>would pass both pulse tests</td><td>physics witnesses still apply; a Phase 3 test case</td></tr>
+      <tr><td><b>Demo vs benchmark</b></td><td>the app uses a shorter window for stage timing</td><td>all reported metrics come from the Python version</td></tr>
+    </tbody>
+  </table>
+  <h2><span class="k">13.1</span>From Phase 1 to the final phase</h2>
+  <div class="timeline">
+    <div><i>Phase 1</i><b>Method</b>Pulse tests, physics witnesses, 8 verdicts, benchmark, proposal.</div>
+    <div><i>Final</i><b>Operator view</b>NABDH Live with investigation panel, clue charts, decisions, sealed log.</div>
+    <div><i>Final</i><b>Noosphere</b>Five-city view: shared heartbeat, event confirmation, campaigns.</div>
+    <div><i>Final</i><b>Harder attacks</b>Smart forger copying the public frequency: caught.</div>
+    <div><i>Final</i><b>Fairness</b>Ohm's-law tie-breaker; 0 innocent homes flagged.</div>
+  </div>
+  <h2><span class="k">13.2</span>Next steps</h2>
+  <ol>
+    <li>Validate on real 1 s Continental European frequency recordings with STEG-shaped load profiles.</li>
+    <li>Extend to a three-phase feeder.</li>
+    <li>Close the bias and fault-vs-drift gaps with longer evidence windows and load-step response.</li>
+    <li>Run a networked prototype of the shared heartbeat with signed messages between real nodes.</li>
+    <li>Pilot on real feeders with a utility partner and measure value against the three value drivers.</li>
+  </ol>
+</section>
+
+<!-- ======================= REFERENCES ======================= -->
+<section class="chapter" id="c14">
+  <div class="opener">
+    <div class="num" style="font-size:40pt">Ref.</div>
+    <h1>References and glossary</h1>
+  </div>
+  <ol class="refs">
+    <li><span>C. Grigoras, "Digital audio recording analysis: the Electric Network Frequency (ENF) criterion," <i>Int. J. Speech, Language and the Law</i>, vol. 12, no. 1, 2005.</span></li>
+    <li><span>Y. Zhang, P. Markham, T. Xia, et al., "Wide-area frequency monitoring network (FNET) architecture and applications," <i>IEEE Trans. Smart Grid</i>, vol. 1, no. 2, pp. 159–167, 2010.</span></li>
+    <li><span>Y. Cui, F. Bai, Y. Liu, et al., "Spatio-temporal characterization of synchrophasor data against spoofing attacks in smart grids," <i>IEEE Trans. Smart Grid</i>, 2019.</span></li>
+    <li><span>Y. Mo and B. Sinopoli, "Secure control against replay attacks," in <i>Proc. 47th Allerton Conf. Communication, Control, and Computing</i>, 2009, pp. 911–918.</span></li>
+    <li><span>B. Satchidanandan and P. R. Kumar, "Dynamic watermarking: active defense of networked cyber-physical systems," <i>Proc. IEEE</i>, vol. 105, no. 2, 2017.</span></li>
+    <li><span>Y. Liu, P. Ning, and M. K. Reiter, "False data injection attacks against state estimation in electric power grids," in <i>Proc. ACM CCS</i>, 2009.</span></li>
+    <li><span>S. McLaughlin, D. Podkuiko, and P. McDaniel, "Energy theft in the advanced metering infrastructure," in <i>Proc. CRITIS</i>, 2009.</span></li>
+    <li><span>P. Jokar, N. Arianpoo, and V. C. M. Leung, "Electricity theft detection in AMI using customers' consumption patterns," <i>IEEE Trans. Smart Grid</i>, vol. 7, no. 1, 2016.</span></li>
+    <li><span>F. T. Liu, K. M. Ting, and Z.-H. Zhou, "Isolation forest," in <i>Proc. IEEE ICDM</i>, 2008.</span></li>
+    <li><span>B. Schneier and J. Kelsey, "Secure audit logs to support computer forensics," <i>ACM Trans. Information and System Security</i>, vol. 2, no. 2, 1999.</span></li>
+    <li><span>B. McMahan, E. Moore, D. Ramage, S. Hampson, and B. Agüera y Arcas, "Communication-efficient learning of deep networks from decentralized data," in <i>Proc. AISTATS</i>, 2017.</span></li>
+    <li><span>Republic of Tunisia, Organic Law No. 2004-63 of 27 July 2004 on the protection of personal data.</span></li>
+    <li><span>Natural Earth, public-domain map data (admin-0 countries, admin-1 provinces), naturalearthdata.com.</span></li>
+  </ol>
+  <h2>Glossary</h2>
+  <table style="break-inside:auto">
+    <thead><tr><th style="width:28%">Term</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><b>Grid pulse</b> (heartbeat)</td><td>the second-by-second wobble of grid frequency, identical everywhere on the synchronous grid</td></tr>
+      <tr><td><b>Feeder pulse</b></td><td>the voltage wobble shared by all meters on one transformer</td></tr>
+      <tr><td><b>Pulse match</b></td><td>correlation between a meter's changes and the reference changes (1 = identical, 0 = unrelated)</td></tr>
+      <tr><td><b>Voltage twin</b></td><td>each meter's voltage predicted by Ohm's law from the transformer voltage and all currents</td></tr>
+      <tr><td><b>Energy gap</b></td><td>transformer power minus all meter powers minus cable losses</td></tr>
+      <tr><td><b>Window / incident</b></td><td>one minute of one meter / consecutive windows with the same verdict, reviewed as one ticket</td></tr>
+      <tr><td><b>Canary</b></td><td>a planted known-answer case used to measure operator over-trust</td></tr>
+    </tbody>
+  </table>
+</section>
+
+</body>
+</html>

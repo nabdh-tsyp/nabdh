@@ -111,6 +111,12 @@ python -m pytest -q
 Examples of the explanations NABDH writes are in
 [`results/example_explanations.md`](results/example_explanations.md).
 
+## Final deliverables
+
+- [Full project report (PDF)](docs/final/NABDH_Final_Report.pdf)
+- [IEEE-format paper (PDF)](docs/final/NABDH_IEEE_Paper.pdf)
+- [NABDH Live app](app/dist/nabdh-live.html), one offline HTML file
+
 ## Documents
 
 - [Project proposal (PDF)](docs/NABDH_Proposal.pdf) and its [Markdown source](docs/proposal.md)
