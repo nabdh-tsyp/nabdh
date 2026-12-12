@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NABDH · The grid signs its own data</title>
+<style>
+@font-face { font-family: "Bricolage"; src: url(fonts/bricolage.woff2) format("woff2"); font-weight: 200 800; font-display: block; }
+@font-face { font-family: "Manrope"; src: url(fonts/manrope.woff2) format("woff2"); font-weight: 200 800; font-display: block; }
+:root {
+  --ink: #1b1f2a; --ink2: #4a4f5c; --ink3: #7b7f89; --paper: #fbf8f2; --card: #fffdf9; --sand: #f1ebe0; --hair: #ddd5c7;
+  --blue: #1f5fbf; --blue-t: #e6eefa; --red: #d7263d; --red-t: #fbe8eb; --amber: #c57f00; --amber-t: #fbf0d9;
+  --violet: #5b4bc4; --violet-t: #edeafa; --green: #22875a; --green-t: #e3f3eb; --screen: #0d1116; --trace: #39d98a;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #e9e4da; overflow: hidden; font-family: Manrope, sans-serif; color: var(--ink); }
+button { font: inherit; cursor: pointer; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1600px; height: 900px; transform-origin: 0 0; background: var(--paper); overflow: hidden;
+  background-image: radial-gradient(rgba(27,31,42,.13) 1.2px, transparent 1.3px); background-size: 26px 26px; box-shadow: 0 30px 80px rgba(40,30,10,.18); }
+.slide { position: absolute; inset: 0; padding: 112px 96px 92px; opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s .45s; }
+.slide.active { opacity: 1; visibility: visible; transition: opacity .45s ease; }
+h1, h2, h3, .display { font-family: Bricolage, sans-serif; letter-spacing: -.015em; margin: 0; }
+.slide > h2 { font-size: 54px; font-weight: 800; line-height: 1.02; margin-bottom: 34px; display: flex; align-items: center; gap: 18px; }
+.slide > h2 .ic { width: 46px; height: 46px; flex: none; }
+.lead { font-size: 27px; line-height: 1.45; color: var(--ink2); max-width: 1180px; margin: -16px 0 34px; }
+b { font-weight: 800; }
+
+/* chrome */
+#top { position: absolute; left: 40px; right: 40px; top: 30px; display: flex; align-items: center; gap: 14px; z-index: 5; pointer-events: none; }
+#top .mark { display: flex; align-items: center; gap: 10px; font: 800 20px Bricolage; }
+#top .mark svg { width: 34px; height: 34px; }
+#chip { font: 800 12.5px Manrope; letter-spacing: .12em; text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 5px 12px; border-radius: 99px; }
+#count { margin-left: auto; font: 700 15px Manrope; color: var(--ink3); font-variant-numeric: tabular-nums; }
+#bar { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; background: rgba(27,31,42,.08); z-index: 5; }
+#bar .fill { position: absolute; left: 0; top: 0; bottom: 0; background: var(--ink); transition: width .5s ease; }
+#bar .flag { position: absolute; right: 0; top: 0; bottom: 0; width: 240px; display: flex; }
+#bar .flag i { flex: 1; }
+#runner { position: absolute; bottom: 8px; width: 70px; height: 30px; transition: left .5s ease; z-index: 6; margin-left: -64px; }
+#runner path { fill: none; stroke: var(--red); stroke-width: 3; stroke-linejoin: round; stroke-dasharray: 120; animation: beat 1.1s linear infinite; }
+@keyframes beat { from { stroke-dashoffset: 120; } to { stroke-dashoffset: 0; } }
+#side { position: absolute; left: 22px; top: 50%; transform: translateY(-50%); display: grid; gap: 10px; z-index: 6; }
+#side button { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--hair); background: var(--card); color: var(--ink3); display: grid; place-items: center; }
+#side button:hover { color: var(--ink); border-color: var(--ink); }
+#help { position: absolute; right: 24px; bottom: 18px; font: 600 12px Manrope; color: var(--ink3); z-index: 6; }
+body.dark-slide #top, body.dark-slide #help { color: #c9d4de; } body.dark-slide #chip { background: var(--trace); color: var(--screen); }
+body.dark-slide #top .mark { color: #fff; }
+
+/* steps */
+.step { opacity: 0; transform: translateY(18px); transition: opacity .4s ease, transform .4s cubic-bezier(.2,.8,.2,1); }
+.step.on { opacity: 1; transform: none; }
+
+/* cards */
+.card { background: var(--card); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 7px 7px 0 var(--ink); overflow: hidden; }
+.card .hd { padding: 22px 26px; display: flex; gap: 14px; align-items: center; border-bottom: 2.5px solid var(--ink); background: var(--c-t, var(--sand)); }
+.card .hd h3 { font-size: 29px; font-weight: 750; line-height: 1.15; }
+.card .hd .ico { width: 52px; height: 52px; font-size: 26px; border-radius: 12px; border: 2px solid var(--ink); background: var(--card); display: grid; place-items: center; font-size: 22px; flex: none; }
+.card .bd { padding: 22px 26px 26px; font-size: 22px; line-height: 1.45; color: var(--ink2); }
+.card .bd .arrow::before { content: "→ "; color: var(--c, var(--ink)); font-weight: 800; }
+.tag { display: inline-block; font: 800 14px Manrope; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 99px; color: #fff; background: var(--c, var(--ink)); }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 34px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 34px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 28px; }
+.c-blue { --c: var(--blue); --c-t: var(--blue-t); } .c-red { --c: var(--red); --c-t: var(--red-t); } .c-amber { --c: var(--amber); --c-t: var(--amber-t); }
+.c-violet { --c: var(--violet); --c-t: var(--violet-t); } .c-green { --c: var(--green); --c-t: var(--green-t); } .c-ink { --c: var(--ink); --c-t: var(--sand); }
+.banner { margin-top: 50px; font: 750 38px Bricolage; line-height: 1.2; padding: 22px 30px; background: var(--ink); color: var(--paper); border-radius: 16px; display: inline-block; box-shadow: 7px 7px 0 var(--red); }
+.banner em { font-style: normal; color: var(--trace); }
+
+/* title */
+.s-title { background: var(--screen); padding: 0; color: #fff; }
+.s-title .gridbg { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px); background-size: 40px 40px; }
+.s-title .ecg { position: absolute; left: 0; right: 0; top: 540px; width: 1600px; height: 260px; }
+.s-title .ecg .live { stroke-dasharray: 2600; animation: draw 4.5s linear infinite; }
+@keyframes draw { from { stroke-dashoffset: 2600; } to { stroke-dashoffset: 0; } }
+.s-title .txt { position: absolute; left: 110px; top: 150px; }
+.s-title .chip2 { display: inline-block; font: 800 14px Manrope; letter-spacing: .14em; text-transform: uppercase; background: var(--trace); color: var(--screen); padding: 7px 16px; border-radius: 99px; }
+.s-title .ar { font: 400 54px "Segoe UI", sans-serif; color: var(--trace); margin: 26px 0 0; line-height: 1; }
+.s-title h1 { font-size: 168px; font-weight: 800; line-height: .9; letter-spacing: -.04em; }
+.s-title .sub { font: 500 30px Bricolage; color: #dbe4ec; margin-top: 18px; max-width: 760px; line-height: 1.25; }
+.ticket { position: absolute; right: 110px; top: 175px; width: 470px; background: #fffdf9; color: var(--ink); border-radius: 6px; padding: 22px 26px 18px; font-family: Consolas, monospace; font-size: 18px; transform: rotate(2.2deg); box-shadow: 10px 10px 0 var(--trace);
+  -webkit-mask: radial-gradient(10px at 50% 100%, transparent 98%, #000) 0 0 / 24px 100% repeat-x; }
+.ticket .h { display: flex; justify-content: space-between; font-size: 14px; color: var(--ink3); letter-spacing: .08em; border-bottom: 2px dashed var(--hair); padding-bottom: 10px; margin-bottom: 12px; }
+.ticket .r { display: flex; justify-content: space-between; padding: 6px 0; } .ticket .r b { color: var(--green); }
+.ticket .f { border-top: 2px dashed var(--hair); margin-top: 12px; padding-top: 10px; font-size: 14px; color: var(--ink3); font-family: Manrope; }
+.s-title .foot { position: absolute; left: 110px; bottom: 50px; font: 600 17px Manrope; color: #9fb0c2; letter-spacing: .02em; }
+
+/* heartbeat demo */
+.hb { display: grid; grid-template-columns: 1fr 420px; gap: 40px; }
+.scope { background: var(--screen); border-radius: 18px; border: 2.5px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); padding: 18px; position: relative; }
+.scope canvas { width: 100%; height: 440px; display: block; }
+.scope .legend { display: flex; gap: 24px; font: 700 15px Manrope; color: #c9d4de; padding: 4px 8px 10px; }
+.scope .legend i { display: inline-block; width: 26px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 8px; }
+.scope .match { position: absolute; right: 26px; top: 18px; text-align: right; color: #fff; }
+.scope .match b { font: 800 64px Bricolage; display: block; line-height: 1; }
+.scope .match span { font: 700 14px Manrope; color: #9fb0c2; }
+.modes { display: grid; gap: 14px; align-content: start; }
+.modes button { text-align: left; padding: 16px 20px; border-radius: 14px; border: 2.5px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.modes button b { display: block; font: 750 22px Bricolage; } .modes button span { font-size: 16px; color: var(--ink2); }
+.modes button.sel { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); background: var(--c-t); }
+.verdict { margin-top: 8px; padding: 16px 20px; border-radius: 14px; background: var(--ink); color: #fff; font: 750 22px Bricolage; min-height: 84px; }
+.verdict small { display: block; font: 600 14px Manrope; color: #9fb0c2; margin-bottom: 4px; letter-spacing: .08em; text-transform: uppercase; }
+
+/* ladder */
+.ladder { display: grid; gap: 13px; margin-top: -8px; }
+.ladder .q { display: grid; grid-template-columns: 70px 1fr 360px; align-items: center; gap: 20px; background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; padding: 12px 26px; box-shadow: 5px 5px 0 var(--ink); }
+.ladder .n { font: 800 40px Bricolage; color: var(--blue); }
+.ladder .q h3 { font-size: 28px; } .ladder .q p { margin: 3px 0 0; font-size: 19px; color: var(--ink2); }
+.ladder .out { text-align: right; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+
+/* bars */
+.res { display: grid; grid-template-columns: 1fr 460px; gap: 60px; align-items: start; }
+.bars .row { display: grid; grid-template-columns: 280px 1fr; align-items: center; gap: 20px; margin-bottom: 26px; }
+.bars .lab b { display: block; font: 750 24px Bricolage; } .bars .lab span { font-size: 15px; color: var(--ink3); }
+.bars .tr { display: grid; gap: 8px; width: 82%; }
+.bars .bar { height: 28px; border-radius: 6px; width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); position: relative; min-width: 6px; }
+.bars .a { background: var(--blue); } .bars .b { background: #c9c2b4; }
+.bars .bar span { position: absolute; left: calc(100% + 12px); top: 50%; transform: translateY(-50%); font: 800 19px Manrope; white-space: nowrap; }
+.bars .a span { color: var(--blue); } .bars .b span { color: var(--ink3); }
+.slide.active .bars .bar { width: var(--w); }
+.key { display: flex; gap: 26px; font: 700 16px Manrope; color: var(--ink2); margin-bottom: 26px; } .key i { display: inline-block; width: 18px; height: 18px; border-radius: 4px; vertical-align: -3px; margin-right: 8px; }
+.kpis { display: grid; gap: 18px; }
+.kpi { background: var(--card); border: 2.5px solid var(--ink); border-radius: 14px; padding: 18px 22px; box-shadow: 5px 5px 0 var(--ink); }
+.kpi b { font: 800 50px Bricolage; line-height: 1; display: block; color: var(--blue); } .kpi span { font-size: 17px; color: var(--ink2); }
+
+/* clips */
+.clips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px 34px; width: 1010px; margin: -6px auto 0; }
+.clip { border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; box-shadow: 6px 6px 0 var(--ink); background: var(--screen); position: relative; cursor: zoom-in; }
+.clip video { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
+.clip .cap { position: absolute; left: 12px; bottom: 12px; background: var(--card); border: 2px solid var(--ink); border-radius: 99px; padding: 5px 14px; font: 750 16px Manrope; }
+.clip .cap i { font-style: normal; color: var(--c); }
+#zoom { position: absolute; inset: 0; background: rgba(13,17,22,.86); z-index: 20; display: none; place-items: center; cursor: zoom-out; }
+#zoom.on { display: grid; } #zoom video { width: 1400px; border-radius: 14px; border: 3px solid #fff; }
+
+/* routes */
+.routes .card .bd ul { margin: 10px 0 0 0; padding-left: 22px; } .routes li { margin-bottom: 6px; }
+.tall .card .bd { min-height: 150px; font-size: 24px; }
+.big3 { font: 800 30px Bricolage; color: var(--c); }
+
+/* share */
+.share { display: grid; grid-template-columns: 1fr 1fr 560px; gap: 30px; align-items: start; }
+.list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.list li { background: var(--card); border: 2px solid var(--ink); border-radius: 12px; padding: 12px 16px; font-size: 18px; line-height: 1.35; }
+.list li b { display: block; font: 750 20px Bricolage; }
+.list.no li { background: var(--screen); color: #dfe7ee; border-color: var(--screen); } .list.no li b { color: var(--trace); }
+.colh { font: 800 14px Manrope; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 12px; }
+
+/* road */
+.road { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0; border-top: 4px solid var(--ink); margin-top: 30px; }
+.road div { padding: 26px 24px 0 0; position: relative; font-size: 18px; color: var(--ink2); line-height: 1.4; }
+.road div::before { content: ""; position: absolute; top: -14px; left: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--paper); border: 4px solid var(--c, var(--blue)); }
+.road b { display: block; font: 750 23px Bricolage; color: var(--ink); margin-bottom: 4px; }
+.road small { display: block; font: 800 12px Manrope; letter-spacing: .12em; text-transform: uppercase; color: var(--c, var(--blue)); margin-bottom: 6px; }
+
+/* close */
+.s-close { background: var(--screen); color: #fff; display: flex; flex-direction: column; justify-content: center; padding-left: 140px; }
+.s-close h2 { display: block; font-size: 112px; font-weight: 800; line-height: .95; letter-spacing: -.035em; }
+.s-close h2 em { font-style: normal; color: var(--trace); }
+.s-close p { font: 500 30px Bricolage; color: #c9d4de; margin: 34px 0 0; }
+.s-close .go { margin-top: 54px; display: inline-flex; align-items: center; gap: 16px; font: 800 30px Bricolage; background: var(--trace); color: var(--screen); padding: 20px 34px; border-radius: 16px; box-shadow: 8px 8px 0 #fff; text-decoration: none; width: max-content; }
+
+/* notes / overview */
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #111; color: #eee; font: 500 20px/1.5 Manrope; padding: 18px 28px 22px; z-index: 30; display: none; border-top: 3px solid var(--trace); }
+#notes.on { display: block; } #notes h4 { margin: 0 0 6px; font: 800 13px Manrope; letter-spacing: .12em; text-transform: uppercase; color: var(--trace); }
+#notes .t { float: right; font: 800 16px Manrope; color: #9fb0c2; }
+#overview { position: fixed; inset: 0; background: var(--screen); z-index: 40; display: none; padding: 50px 60px; overflow: auto; }
+#overview.on { display: block; } #overview h2 { font: 800 40px Bricolage; color: var(--trace); margin: 0 0 26px; }
+#overview .g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+#overview button { text-align: left; background: #1a2029; color: #fff; border: 1.5px solid #2c3440; border-radius: 12px; padding: 16px 18px; font: 600 17px Manrope; min-height: 92px; }
+#overview button:hover, #overview button.cur { border-color: var(--trace); }
+#overview button span { display: block; font: 800 13px Consolas, monospace; color: var(--trace); margin-bottom: 6px; letter-spacing: .04em; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="top">
+    <div class="mark"><svg viewBox="0 0 34 34"><rect x="1" y="1" width="32" height="32" rx="9" fill="#1b1f2a"/><path d="M5 19h6l3-8 4 14 3-9 2 3h6" fill="none" stroke="#39d98a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/></svg>NABDH</div>
+    <span id="chip"></span><span id="count"></span>
+  </div>
+
+  <!-- 1 TITLE -->
+  <section class="slide s-title" data-chip="TSYP14 · Final" data-title="The grid signs its own data" data-dark="1"
+    data-notes="Hello. Our project is called NABDH, which means pulse in Arabic. In one sentence: the electricity grid has a heartbeat, and we use it to tell real meter readings from fake ones, before any computer acts on them. Everything we show today runs live, and the jury can attack it in the demo.">
+    <div class="gridbg"></div>
+    <svg class="ecg" viewBox="0 0 1600 260" preserveAspectRatio="none" aria-hidden="true">
+      <polyline fill="none" stroke="#24303c" stroke-width="3" points="0,170 120,166 180,172 240,160 300,176 360,164 420,171 480,167 540,169 600,158 640,180 680,167 760,170 840,161 900,175 960,166 1040,170 1120,163 1180,174 1240,168 1320,171 1400,160 1460,177 1520,165 1600,170"/>
+      <polyline class="live" fill="none" stroke="#39d98a" stroke-width="5" stroke-linejoin="round" points="0,140 120,136 180,142 240,130 300,146 360,134 420,141 470,139 500,141 528,104 556,26 584,236 612,120 636,140 760,140 840,131 900,145 960,136 1040,140 1120,133 1180,144 1230,140 1258,104 1286,26 1314,236 1342,120 1366,140 1460,135 1600,140"/>
+    </svg>
+    <div class="txt">
+      <span class="chip2">Project presentation · EnergyMind Tunisia</span>
+      <div class="ar">نبض</div>
+      <h1>NABDH</h1>
+      <div class="sub">The grid signs its own data. A trust layer that checks every meter reading before a machine acts on it.</div>
+    </div>
+    <div class="ticket">
+      <div class="h"><span>WITNESSES · STREET 1, SFAX</span><span>#TSYP14</span></div>
+      <div class="r"><span>1 × grid heartbeat</span><span>proves <b>when</b></span></div>
+      <div class="r"><span>1 × street voltage rhythm</span><span>proves <b>where</b></span></div>
+      <div class="r"><span>1 × Ohm's law</span><span>voltage</span></div>
+      <div class="r"><span>1 × Kirchhoff's law</span><span>energy</span></div>
+      <div class="r"><span>1 × human</span><span>decides</span></div>
+      <div class="f">Anonymous submission · IEEE IES &amp; PES</div>
+    </div>
+    <div class="foot">TSYP14 Technical Challenge · IEEE Industrial Electronics Society &amp; Power and Energy Society</div>
+  </section>
+
+  <!-- 2 CONTEXT -->
+  <section class="slide" data-chip="Context" data-title="Computers act on meter readings"
+    data-notes="Smart meters now report every second. Computers use these numbers to send bills, plan the grid and react to problems, often with no human in the loop. Every one of these decisions silently assumes the reading is true. So the question is not: do we have data. It is: can we trust it.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#e6eefa" stroke="#1b1f2a" stroke-width="2.5"/><path d="M13 25h6l3-8 4 12 3-7h5" fill="none" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/></svg>Computers act on meter readings</h2>
+    <p class="lead">Smart meters, rooftop solar and home devices now report every second. Machines act on those numbers, often alone.</p>
+    <div class="grid3">
+      <div class="card c-blue step"><div class="hd"><div class="ico">🧾</div><h3>Send the bills</h3></div><div class="bd"><div class="arrow">Every family is billed from what its meter says.</div></div></div>
+      <div class="card c-violet step"><div class="hd"><div class="ico">🗺️</div><h3>Plan the grid</h3></div><div class="bd"><div class="arrow">Forecasts and investments are built on the readings.</div></div></div>
+      <div class="card c-amber step"><div class="hd"><div class="ico">⚡</div><h3>React to problems</h3></div><div class="bd"><div class="arrow">Voltage control and alarms fire automatically.</div></div></div>
+    </div>
+    <div class="banner step">All of them assume the reading is <em>true</em>. Is it?</div>
+  </section>
+
+  <!-- 3 PROBLEM -->
+  <section class="slide" data-chip="Problem" data-title="Readings go wrong, for many reasons"
+    data-notes="Readings go wrong for innocent reasons, a frozen or drifting sensor, and for bad ones: a meter that reports less than the home uses, invented numbers, or old real numbers played again like a security-camera loop. And sometimes the data is honest but the equipment is not: a loose wire that can start a fire.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><path d="M23 4 43 40H3z" fill="#fbe8eb" stroke="#1b1f2a" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 17v11M23 33v1" stroke="#d7263d" stroke-width="3.2" stroke-linecap="round"/></svg>Readings go wrong, for many reasons</h2>
+    <div class="grid3" style="gap:40px 34px">
+      <div class="card c-amber step"><div class="hd"><div class="ico">🧊</div><h3>Frozen sensor</h3></div><div class="bd">The number stops moving. <span class="tag">broken</span></div></div>
+      <div class="card c-amber step"><div class="hd"><div class="ico">📈</div><h3>Drifting sensor</h3></div><div class="bd">The voltage slowly creeps off. <span class="tag">broken</span></div></div>
+      <div class="card c-red step"><div class="hd"><div class="ico">🔌</div><h3>Meter reports less</h3></div><div class="bd">Tampering or a faulty meter. <span class="tag">theft?</span></div></div>
+      <div class="card c-red step"><div class="hd"><div class="ico">🎭</div><h3>Fake numbers</h3></div><div class="bd">Invented, but they look normal. <span class="tag">attack</span></div></div>
+      <div class="card c-red step"><div class="hd"><div class="ico">🔁</div><h3>Replayed numbers</h3></div><div class="bd">Old real data sent again. <span class="tag">attack</span></div></div>
+      <div class="card c-violet step"><div class="hd"><div class="ico">🔥</div><h3>Loose wire</h3></div><div class="bd">The data is honest. The wire is not. <span class="tag">real fault</span></div></div>
+    </div>
+  </section>
+
+  <!-- 4 HARD -->
+  <section class="slide" data-chip="Problem" data-title="The hardest mistake"
+    data-notes="Here is the trap. When a power plant trips, every reading in the country looks strange at the same second, but it is real, and it is exactly what operators must act on. A good fake looks perfectly normal. A classic AI detector that only looks at values gets both wrong: it calls 35 percent of real grid events bad data, and catches only 5 percent of real problems.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#edeafa" stroke="#1b1f2a" stroke-width="2.5"/><path d="M16 16l14 14M30 16 16 30" stroke="#5b4bc4" stroke-width="3" stroke-linecap="round"/></svg>The hardest mistake: real or fake?</h2>
+    <div class="grid2" style="grid-template-columns: 1fr 1fr 520px; gap:34px">
+      <div class="card c-violet step"><div class="hd"><div class="ico">🏭</div><h3>A power plant trips</h3></div><div class="bd">Every reading looks <b>strange</b>.<br><br><span class="tag">it is real</span><br><br>Operators must act on it.</div></div>
+      <div class="card c-red step"><div class="hd"><div class="ico">🎭</div><h3>A good fake</h3></div><div class="bd">Every reading looks <b>normal</b>.<br><br><span class="tag">it is fake</span><br><br>Nobody should act on it.</div></div>
+      <div class="step">
+        <div class="kpi" style="margin-bottom:22px"><b style="color:var(--red)">35%</b><span>of real grid events called <b>bad data</b> by a classic AI detector that only looks at values</span></div>
+        <div class="kpi"><b style="color:var(--red)">5%</b><span>of real problems that same detector catches</span></div>
+      </div>
+    </div>
+    <div class="banner step">Looking at the <em>values</em> is not enough. We look at the <em>heartbeat</em>.</div>
+  </section>
+
+  <!-- 5 HEARTBEAT (interactive) -->
+  <section class="slide" data-chip="Idea" data-title="The grid has a heartbeat"
+    data-notes="Grid frequency is never exactly 50 hertz. It wobbles a tiny bit every second, and every device on the grid sees the same wobble at the same moment. Tunisia shares this heartbeat with Algeria, Morocco and continental Europe. A real meter records it just by measuring. Click: a fake has its own wobble, out of step. A replay follows an old heartbeat, not today's. NABDH even finds how old it is.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><path d="M23 40S5 29 5 16a9 9 0 0 1 18-3 9 9 0 0 1 18 3c0 13-18 24-18 24z" fill="#fbe8eb" stroke="#1b1f2a" stroke-width="2.5"/><path d="M10 22h7l3-6 4 10 3-5h9" fill="none" stroke="#d7263d" stroke-width="2.4" stroke-linejoin="round"/></svg>The grid has a heartbeat</h2>
+    <div class="hb">
+      <div class="scope">
+        <div class="legend"><span><i style="background:#39d98a"></i>Grid heartbeat (transformer)</span><span><i id="mcol" style="background:#fff"></i><span id="mname">The meter</span></span></div>
+        <canvas id="hbc" width="1100" height="440"></canvas>
+        <div class="match"><b id="hbm">0.92</b><span>IN STEP WITH THE GRID</span></div>
+      </div>
+      <div class="modes">
+        <button data-m="real" class="sel c-green"><b>Real meter</b><span>measures the grid: same heartbeat</span></button>
+        <button data-m="fake" class="c-red"><b>Fake numbers</b><span>its own wobble, out of step</span></button>
+        <button data-m="replay" class="c-amber"><b>Replayed data</b><span>yesterday's heartbeat, not today's</span></button>
+        <div class="verdict" id="hbv"><small>NABDH says</small>Real reading. Trust it.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 WITNESSES -->
+  <section class="slide" data-chip="Idea" data-title="Two watermarks, two laws"
+    data-notes="So every real reading carries two watermarks for free. The grid heartbeat proves the moment. The street's own voltage rhythm proves the place, so even a forger who copies the public heartbeat fails. Then two laws of physics check the numbers: Ohm's law says what each home's voltage must be, and Kirchhoff says the energy must add up at the transformer.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><rect x="4" y="8" width="38" height="30" rx="7" fill="#e3f3eb" stroke="#1b1f2a" stroke-width="2.5"/><path d="M12 24l7 6 14-13" fill="none" stroke="#22875a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Four witnesses every real reading carries</h2>
+    <div class="grid4">
+      <div class="card c-green step"><div class="hd"><div class="ico">💓</div><h3>Grid heartbeat</h3></div><div class="bd">The same wobble everywhere on the grid.<br><br><b style="color:var(--green)">Proves WHEN</b></div></div>
+      <div class="card c-blue step"><div class="hd"><div class="ico">🏘️</div><h3>Street rhythm</h3></div><div class="bd">The voltage wobble shared by one transformer.<br><br><b style="color:var(--blue)">Proves WHERE</b></div></div>
+      <div class="card c-amber step"><div class="hd"><div class="ico">Ω</div><h3>Ohm's law</h3></div><div class="bd">Each home's voltage must match its current.<br><br><b style="color:var(--amber)">Finds drift &amp; loose wires</b></div></div>
+      <div class="card c-red step"><div class="hd"><div class="ico">Σ</div><h3>Kirchhoff's law</h3></div><div class="bd">Energy in = energy out at the transformer.<br><br><b style="color:var(--red)">Finds missing energy</b></div></div>
+    </div>
+    <div class="banner step">Fakes can copy numbers. They cannot copy <em>physics</em>.</div>
+  </section>
+
+  <!-- 7 LADDER -->
+  <section class="slide" data-chip="Method" data-title="Six questions, eight verdicts"
+    data-notes="Every 30 seconds, for every meter, NABDH asks six questions in a fixed order. The first answer that finds a problem decides. Frozen? Heartbeat present, and if not, is it an old one? Voltage where physics says? Does the energy add up? Is the whole street moving together, which means a real grid event? And a safety net for anything else. Every verdict comes with a confidence and one sentence an operator can check.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><rect x="4" y="4" width="38" height="38" rx="9" fill="#e6eefa" stroke="#1b1f2a" stroke-width="2.5"/><path d="M13 15h20M13 23h14M13 31h20" stroke="#1f5fbf" stroke-width="3" stroke-linecap="round"/></svg>Six questions, eight verdicts</h2>
+    <div class="ladder">
+      <div class="q step"><span class="n">1</span><div><h3>Is the reading frozen?</h3><p>Real voltage always moves a little.</p></div><div class="out"><span class="tag" style="--c:var(--amber)">frozen sensor</span></div></div>
+      <div class="q step"><span class="n">2</span><div><h3>Does it carry today's heartbeat?</h3><p>If not, search the last 40 minutes for an old one.</p></div><div class="out"><span class="tag" style="--c:var(--red)">replay + delay</span><span class="tag" style="--c:var(--red)">fake</span></div></div>
+      <div class="q step"><span class="n">3</span><div><h3>Is the voltage where Ohm's law says?</h3><p>If the error grows with the home's own current, it is a real wire.</p></div><div class="out"><span class="tag" style="--c:var(--amber)">drift</span><span class="tag" style="--c:var(--red)">loose wire</span></div></div>
+      <div class="q step"><span class="n">4</span><div><h3>Does the energy add up?</h3><p>Energy missing in the same second one meter drops, and its voltage did not rise.</p></div><div class="out"><span class="tag" style="--c:var(--red)">reports less</span></div></div>
+      <div class="q step"><span class="n">5</span><div><h3>Is the whole street moving together?</h3><p>Then it is the grid, not the data.</p></div><div class="out"><span class="tag" style="--c:var(--violet)">real grid event</span></div></div>
+      <div class="q step"><span class="n">6</span><div><h3>Anything else strange?</h3><p>An AI safety net trained on clean data.</p></div><div class="out"><span class="tag" style="--c:var(--ink3)">ask a human</span></div></div>
+    </div>
+  </section>
+
+  <!-- 8 RESULTS -->
+  <section class="slide" data-chip="Results" data-title="Results against a classic detector"
+    data-notes="We tested on four hours the system never saw during tuning, including a heatwave and a Ramadan evening. 24 meters, every second, 11 thousand test windows. NABDH is right 97 percent of the time it raises an alarm and catches 90 percent of problems. The classic detector: 8 and 5 percent. Most important, NABDH calls only 0.6 percent of real grid events bad data, against 35. Our weak spot, said honestly: small under-reporting on homes with solar.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><rect x="4" y="4" width="38" height="38" rx="9" fill="#e6eefa" stroke="#1b1f2a" stroke-width="2.5"/><path d="M13 33V22M23 33V13M33 33V26" stroke="#1f5fbf" stroke-width="5" stroke-linecap="round"/></svg>Results: 11,340 test minutes, never used for tuning</h2>
+    <div class="res">
+      <div>
+        <div class="key"><span><i style="background:var(--blue)"></i>NABDH</span><span><i style="background:#c9c2b4"></i>Classic AI detector (Isolation Forest)</span></div>
+        <div class="bars">
+          <div class="row"><div class="lab"><b>Alarms that were right</b><span>precision</span></div><div class="tr"><div class="bar a" style="--w:96.7%"><span>97%</span></div><div class="bar b" style="--w:8.4%"><span>8%</span></div></div></div>
+          <div class="row"><div class="lab"><b>Problems caught</b><span>recall</span></div><div class="tr"><div class="bar a" style="--w:90.4%"><span>90%</span></div><div class="bar b" style="--w:5.2%"><span>5%</span></div></div></div>
+          <div class="row"><div class="lab"><b>Real events called fake</b><span>lower is better</span></div><div class="tr"><div class="bar a" style="--w:.6%"><span>0.6%</span></div><div class="bar b" style="--w:35%"><span>35%</span></div></div></div>
+          <div class="row"><div class="lab"><b>False alarms</b><span>lower is better · ×10 scale</span></div><div class="tr"><div class="bar a" style="--w:1.8%"><span>0.18%</span></div><div class="bar b" style="--w:32%"><span>3.2%</span></div></div></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="kpi step"><b>17–67 s</b><span>from attack to alarm (median)</span></div>
+        <div class="kpi step"><b>6 ms</b><span>to check 24 meters for one minute</span></div>
+        <div class="kpi step"><b style="color:var(--green)">0</b><span>innocent homes flagged in 72,000 live-app checks</span></div>
+        <div class="kpi step" style="background:var(--amber-t)"><b style="color:var(--amber)">46%</b><span>our weak spot: small under-reporting on solar homes</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 PRODUCT -->
+  <section class="slide" data-chip="Product" data-title="NABDH Live: attack it yourself"
+    data-notes="We turned this into NABDH Live: one HTML file, offline, a 3D street in Sfax. You pick an attack, click a house, and NABDH is never told what you did. Here it catches replayed data and finds the delay; it catches a meter reporting less and confirms with Ohm's law; it calls a loose wire a real electrical problem; and it keeps a power-plant trip as real data. Click any clip to enlarge it.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><rect x="4" y="8" width="38" height="28" rx="6" fill="#0d1116" stroke="#1b1f2a" stroke-width="2.5"/><path d="M19 16v12l10-6z" fill="#39d98a"/></svg>NABDH Live: pick an attack, NABDH is never told</h2>
+    <div class="clips">
+      <div class="clip step" style="--c:var(--red)"><video src="clips/replay.mp4" poster="img/street.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> Replay caught, delay found</div></div>
+      <div class="clip step" style="--c:var(--red)"><video src="clips/steal.mp4" poster="img/steal.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> Meter reports less, physics confirms</div></div>
+      <div class="clip step" style="--c:var(--amber)"><video src="clips/loose.mp4" poster="img/loose.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> Loose wire: real electrical problem</div></div>
+      <div class="clip step" style="--c:var(--violet)"><video src="clips/trip.mp4" poster="img/trip.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> Power-plant trip: real, trust the data</div></div>
+    </div>
+  </section>
+
+  <!-- 10 GOVERNANCE -->
+  <section class="slide" data-chip="Governance" data-title="A person decides"
+    data-notes="Who decides? The AI may always stop trusting a reading, because that is reversible and harms nobody. Anything that touches a person or an asset, a bill, a fraud suspicion, a crew, goes to a human. We even plant test cases to check operators are not just clicking yes. And every decision is sealed in a chained log: change one old entry and the seal breaks, as you see here.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><circle cx="23" cy="15" r="8" fill="#e3f3eb" stroke="#1b1f2a" stroke-width="2.5"/><path d="M8 41c2-9 8-13 15-13s13 4 15 13" fill="#e3f3eb" stroke="#1b1f2a" stroke-width="2.5"/></svg>The AI stops trusting. A person decides.</h2>
+    <div class="grid2" style="grid-template-columns: 1fr 1fr 1fr 560px; gap:26px" >
+      <div class="card c-green step routes"><div class="hd"><h3>AUTO</h3></div><div class="bd"><span class="big3">AI acts</span><ul><li>real grid event</li><li>frozen sensor</li><li>small drift fix</li></ul>Logged, reversible.</div></div>
+      <div class="card c-amber step routes"><div class="hd"><h3>ASSIST</h3></div><div class="bd"><span class="big3">1 click</span><ul><li>AI prepares</li><li>operator confirms</li></ul>When AI is less sure.</div></div>
+      <div class="card c-red step routes"><div class="hd"><h3>HUMAN</h3></div><div class="bd"><span class="big3">Always</span><ul><li>reports less</li><li>fake / replay</li><li>loose wire</li></ul>Nobody is billed or blamed by AI.</div></div>
+      <div class="step">
+        <div class="clip" style="--c:var(--red)"><video src="clips/log.mp4" poster="img/log_tamper.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> Change an old decision: seal breaks</div></div>
+        <div class="kpi" style="margin-top:22px"><b style="font-size:34px">5% test cases</b><span>planted in the human queue, to catch operators who just click "yes"</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 11 NOOSPHERE -->
+  <section class="slide" data-chip="Noosphere" data-title="Share the heartbeat, not the household"
+    data-notes="Many NABDH nodes, one per neighbourhood or factory, learn together. They share the heartbeat, which is the same everywhere and says nothing about anyone, plus attack fingerprints. They never share what a family consumes: at one reading per second, that reveals when people sleep and cook, and it is personal data under Tunisian law. So five cities can confirm a power-plant trip together, and spot one attacker in three cities.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="#e6eefa" stroke="#1b1f2a" stroke-width="2.5"/><path d="M4 23h38M23 4c6 6 6 32 0 38M23 4c-6 6-6 32 0 38" fill="none" stroke="#1f5fbf" stroke-width="2"/></svg>Share the heartbeat, not the household</h2>
+    <div class="share">
+      <div class="step"><div class="colh" style="color:var(--blue)">Shared between cities</div><ul class="list">
+        <li><b>The grid heartbeat</b>Same everywhere: says nothing about anyone</li>
+        <li><b>"Real event" confirmations</b>5 of 5 cities felt it: it is the grid</li>
+        <li><b>Attack fingerprints</b>With noise, never a meter or a name</li></ul></div>
+      <div class="step"><div class="colh" style="color:var(--ink)">Never leaves the street</div><ul class="list no">
+        <li><b>What a family consumes</b>Each second shows sleep, cooking, presence</li>
+        <li><b>Meter IDs, addresses, bills</b>Personal data, Organic Law 2004-63</li>
+        <li><b>The street's wiring map</b>A gift to attackers</li></ul></div>
+      <div class="step"><div class="clip" style="--c:var(--violet)"><video src="clips/cities.mp4" poster="img/cities_campaign.jpg" muted loop playsinline preload="auto"></video><div class="cap"><i>●</i> One attacker, three cities</div></div>
+        <div class="kpi" style="margin-top:22px"><b style="font-size:46px">0</b><span>household readings shared between cities</span></div></div>
+    </div>
+  </section>
+
+  <!-- 12 BUSINESS + NEXT -->
+  <section class="slide" data-chip="Impact" data-title="From demo to pilot"
+    data-notes="NABDH is software only. It runs on data that power-quality analysers and modern concentrators already produce, for under one dinar of computing per feeder per month. A 50-feeder pilot costs 60 to 90 thousand dinars. The value: no machine acting on fake data, less hidden energy loss without accusing honest families, and crews sent earlier to dangerous wires. Next: real one-second data, three-phase feeders, and a pilot.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><rect x="4" y="4" width="38" height="38" rx="9" fill="#fbf0d9" stroke="#1b1f2a" stroke-width="2.5"/><path d="M12 32l8-8 6 5 9-12" fill="none" stroke="#c57f00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>From demo to pilot</h2>
+    <div class="grid4">
+      <div class="kpi step"><b>0 hardware</b><span>software on data that analysers and concentrators already produce</span></div>
+      <div class="kpi step"><b>&lt; 1 TND</b><span>computing per feeder per month</span></div>
+      <div class="kpi step"><b>60–90k TND</b><span>pilot: 50 feeders, 4 months, 2 engineers</span></div>
+      <div class="kpi step"><b>15–25 TND</b><span>licence per feeder per month</span></div>
+    </div>
+    <div class="road step">
+      <div style="--c:var(--green)"><small>Done</small><b>Method + benchmark</b>Heartbeat, physics, 8 verdicts</div>
+      <div style="--c:var(--green)"><small>Done</small><b>NABDH Live</b>Attackable twin, human decisions, sealed log</div>
+      <div style="--c:var(--blue)"><small>Next</small><b>Real 1 s data</b>Public grid frequency, STEG-shaped homes</div>
+      <div style="--c:var(--blue)"><small>Next</small><b>Three-phase</b>Better theft and wire separation</div>
+      <div style="--c:var(--amber)"><small>Then</small><b>Utility pilot</b>Measure the value on real feeders</div>
+    </div>
+  </section>
+
+  <!-- 13 HONEST -->
+  <section class="slide" data-chip="Honest assessment" data-title="What we have not proven yet"
+    data-notes="To be honest about limits: our data is simulated, so real numbers will be lower, and measuring by how much is the first pilot task. It needs one-second data, which not every meter gives today. We trust the transformer meter, and cross-checking it with other cities is our defence. And we did not invent the heartbeat idea: forensics and researchers use it. What we add is using it on everyday street meters, with a second local watermark and physics before any accusation.">
+    <h2><svg class="ic" viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" fill="#fbf0d9" stroke="#1b1f2a" stroke-width="2.5"/><path d="M23 13v12M23 31v1" stroke="#c57f00" stroke-width="3.4" stroke-linecap="round"/></svg>What we have not proven yet</h2>
+    <div class="grid2 tall" style="gap:40px">
+      <div class="card c-amber step"><div class="hd"><div class="ico">🧪</div><h3>Simulated data</h3></div><div class="bd">Real streets are noisier, so numbers will drop. <b>Measuring by how much is the pilot's first job.</b></div></div>
+      <div class="card c-amber step"><div class="hd"><div class="ico">⏱️</div><h3>Needs 1-second data</h3></div><div class="bd">Many meters report every 15 minutes. <b>Start where analysers already stream.</b></div></div>
+      <div class="card c-amber step"><div class="hd"><div class="ico">🏗️</div><h3>We trust the transformer meter</h3></div><div class="bd">If it lies, peers notice: <b>it loses the shared heartbeat.</b></div></div>
+      <div class="card c-blue step"><div class="hd"><div class="ico">📚</div><h3>Not the first to use the heartbeat</h3></div><div class="bd">Forensics and grid research do. <b>We bring it to street meters, add a local watermark, and check physics before accusing.</b></div></div>
+    </div>
+  </section>
+
+  <!-- 14 CLOSE -->
+  <section class="slide s-close" data-chip="Demo" data-title="Now attack it yourself" data-dark="1"
+    data-notes="To sum up: physics gives every real reading a signature for free. NABDH reads it, explains it in one sentence, and lets a person decide. Now it is your turn: choose an attack, and watch NABDH find it.">
+    <h2>The grid signs<br>its own <em>data</em>.</h2>
+    <p>Physics proves when and where. NABDH explains. A person decides.</p>
+    <a class="go" href="../app/dist/nabdh-live.html" target="_blank">Now attack it yourself →</a>
+  </section>
+
+  <div id="side"><button id="prev" title="Previous">‹</button><button id="next" title="Next">›</button><button id="ovb" title="Overview (O)">▦</button></div>
+  <div id="help">← → navigate · N notes · O overview · F fullscreen</div>
+  <svg id="runner" viewBox="0 0 70 30"><path d="M0 22h18l5-12 7 18 6-14 4 8h30"/></svg>
+  <div id="bar"><div class="fill"></div><div class="flag"><i style="background:#e70013"></i><i style="background:#fff"></i><i style="background:#e70013"></i></div></div>
+  <div id="zoom"><video muted loop playsinline></video></div>
+</div>
+<div id="notes"><span class="t" id="ntime"></span><h4 id="nh"></h4><div id="nb"></div></div>
+<div id="overview"><h2>All slides</h2><div class="g" id="ovg"></div></div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+const stage = document.getElementById("stage");
+let cur = 0, t0 = null;
+
+function fit() {
+  const s = Math.min(innerWidth / 1600, innerHeight / 900);
+  stage.style.transform = `translate(-50%, -50%) scale(${s})`; stage.style.transformOrigin = "center";
+}
+addEventListener("resize", fit); fit();
+
+function show(i, back = false) {
+  i = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("active", k === i));
+  const s = slides[i];
+  s.querySelectorAll(".step").forEach(e => e.classList.toggle("on", back));
+  cur = i;
+  document.body.classList.toggle("dark-slide", !!s.dataset.dark);
+  document.getElementById("chip").textContent = s.dataset.chip;
+  document.getElementById("count").textContent = `${String(i + 1).padStart(2, "0")} / ${slides.length}`;
+  const p = slides.length > 1 ? i / (slides.length - 1) : 1;
+  document.querySelector("#bar .fill").style.width = `${p * 100}%`;
+  document.getElementById("runner").style.left = `${Math.max(4.5, p * 100)}%`;
+  history.replaceState(null, "", `#${i + 1}`);
+  document.querySelectorAll(".slide video").forEach(v => { if (s.contains(v) && (back || !v.closest(".step"))) v.play().catch(() => {}); else v.pause(); });
+  document.getElementById("nh").textContent = `${i + 1}. ${s.dataset.title}`;
+  document.getElementById("nb").textContent = s.dataset.notes || "";
+  document.querySelectorAll("#ovg button").forEach((b, k) => b.classList.toggle("cur", k === i));
+  if (!t0) t0 = Date.now();
+}
+function next() {
+  const hidden = slides[cur].querySelector(".step:not(.on)");
+  if (hidden) { hidden.classList.add("on"); hidden.querySelectorAll("video").forEach(v => v.play().catch(() => {})); if (hidden.matches("video, .clip")) hidden.querySelector("video")?.play(); return; }
+  if (cur < slides.length - 1) show(cur + 1);
+}
+function prev() {
+  const shown = [...slides[cur].querySelectorAll(".step.on")].pop();
+  if (shown) { shown.classList.remove("on"); return; }
+  if (cur > 0) show(cur - 1, true);
+}
+addEventListener("keydown", e => {
+  if (["ArrowRight", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); next(); }
+  else if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); prev(); }
+  else if (e.key === "Home") show(0); else if (e.key === "End") show(slides.length - 1, true);
+  else if (e.key.toLowerCase() === "n") document.getElementById("notes").classList.toggle("on");
+  else if (e.key.toLowerCase() === "o") document.getElementById("overview").classList.toggle("on");
+  else if (e.key.toLowerCase() === "f") document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  else if (e.key === "Escape") { document.getElementById("overview").classList.remove("on"); document.getElementById("zoom").classList.remove("on"); }
+});
+document.getElementById("next").onclick = next; document.getElementById("prev").onclick = prev;
+document.getElementById("ovb").onclick = () => document.getElementById("overview").classList.toggle("on");
+const ovg = document.getElementById("ovg");
+slides.forEach((s, k) => { const b = document.createElement("button"); b.innerHTML = `<span>${String(k + 1).padStart(2, "0")} · ${s.dataset.chip}</span>${s.dataset.title}`; b.onclick = () => { show(k, true); document.getElementById("overview").classList.remove("on"); }; ovg.append(b); });
+setInterval(() => { if (!t0) return; const s = Math.floor((Date.now() - t0) / 1000); document.getElementById("ntime").textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }, 500);
+
+// click a clip to enlarge
+const zoom = document.getElementById("zoom"), zv = zoom.querySelector("video");
+document.querySelectorAll(".clip").forEach(c => c.addEventListener("click", e => { e.stopPropagation(); zv.src = c.querySelector("video").src; zv.currentTime = c.querySelector("video").currentTime; zoom.classList.add("on"); zv.play(); }));
+zoom.onclick = () => { zoom.classList.remove("on"); zv.pause(); };
+
+// ---------- interactive heartbeat ----------
+const cv = document.getElementById("hbc"), cx = cv.getContext("2d");
+const N = 1600; let rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+const r1 = rnd(7), r2 = rnd(99);
+const grid = [], fake = []; let g = 0, f = 0;
+for (let i = 0; i < N; i++) { g += (r1() - .5) * 2.2 - g * .05; grid.push(g); f += (r2() - .5) * 2.2 - f * .05; fake.push(f); }
+const LAG = 420; let mode = "real", t = LAG + 200, shownM = .92;
+const MODES = {
+  real: { col: "#ffffff", name: "The meter", v: "Real reading. Trust it.", m: () => .92 },
+  fake: { col: "#ff6b7d", name: "Fake numbers", v: "Fake: no grid heartbeat at all. A person checks.", m: () => .04 },
+  replay: { col: "#ffc14d", name: "Replayed data", v: "Replay: today's heartbeat is missing, but it matches the grid 7 min ago.", m: () => .06 },
+};
+function meterAt(i) { const n = (Math.sin(i * 12.9898) * 43758.5453 % 1) * .35; return mode === "real" ? grid[i] + n : mode === "fake" ? fake[i] : grid[i - LAG] + n; }
+function drawHB() {
+  const W = cv.width, H = cv.height, span = 220, x0 = t - span;
+  cx.clearRect(0, 0, W, H);
+  cx.strokeStyle = "rgba(255,255,255,.06)"; cx.lineWidth = 1;
+  for (let y = 40; y < H; y += 60) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  const plot = (fn, col, w, off) => { cx.strokeStyle = col; cx.lineWidth = w; cx.lineJoin = "round"; cx.beginPath();
+    for (let k = 0; k <= span; k++) { const i = (x0 + k) % N, x = k / span * W, y = off - fn(i) * 26; k ? cx.lineTo(x, y) : cx.moveTo(x, y); } cx.stroke(); };
+  plot(i => grid[i], "#39d98a", 4, H * .5);
+  plot(i => meterAt(i < LAG ? i + LAG : i), MODES[mode].col, 2.6, H * .5);
+  cx.fillStyle = "#39d98a"; cx.beginPath(); cx.arc(W - 4, H * .5 - grid[t % N] * 26, 7, 0, 7); cx.fill();
+  t = t + 1 >= N ? LAG + 200 : t + 1;
+  shownM += (MODES[mode].m() - shownM) * .08;
+  document.getElementById("hbm").textContent = shownM.toFixed(2);
+  document.getElementById("hbm").style.color = shownM > .6 ? "#39d98a" : "#ff6b7d";
+}
+setInterval(() => { if (slides[cur].contains(cv)) drawHB(); }, 1000 / 24);
+document.querySelectorAll(".modes button").forEach(b => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll(".modes button").forEach(x => x.classList.toggle("sel", x === b));
+  document.getElementById("mcol").style.background = MODES[mode].col; document.getElementById("mname").textContent = MODES[mode].name;
+  document.getElementById("hbv").innerHTML = `<small>NABDH says</small>${MODES[mode].v}`;
+});
+
+show(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+</script>
+</body>
+</html>
