@@ -351,7 +351,7 @@ figcaption b span { color: var(--blue); }
   <h2><span class="k">3.2</span>The feeder pulse proves the place</h2>
   <p>Every meter on the same transformer hangs off the same secondary winding, so MV-side voltage changes reach all of them together. After removing what each meter's own load explains (Ohm's law along the feeder), the remaining wobble is common to the whole feeder and to nobody else. A remote forger who copies the public frequency still cannot copy this local rhythm.</p>
   <figure>
-    <div class="frame"><img src="../../results/figures/fig1_pulse_overlay.png" style="max-height:98mm" alt=""></div>
+    <div class="frame"><img src="../../results/figures/fig1_pulse_overlay.png" style="max-height:72mm" alt=""></div>
     <figcaption><b><span>Figure 3.1</span> The pulse test.</b> Second-to-second frequency changes of the transformer reference and of three meters. The genuine meter follows the reference. Fabricated data has a realistic wobble that does not match. Replayed data matches the reference of an earlier moment, which reveals its age.</figcaption>
   </figure>
   <h2><span class="k">3.3</span>The pulse match</h2>
@@ -631,10 +631,10 @@ figcaption b span { color: var(--blue); }
     <div><i>Defence 3</i><b>Find campaigns</b>The same fingerprint in several cities within a day becomes one security incident.</div>
     <div><i>Defence 4</i><b>Share thresholds</b>Median of node statistics with a reputation weight.</div>
   </div>
-  <div class="two">
-    <figure><div class="frame shot"><img src="img/globe.jpg" alt=""></div>
+  <div>
+    <figure><div class="frame shot"><img src="img/globe.jpg" style="max-height:92mm;object-fit:cover" alt=""></div>
       <figcaption><b><span>Figure 8.1</span> The synchronous area.</b> NABDH Live opens the network view with a flight from the globe down to Tunisia.</figcaption></figure>
-    <figure><div class="frame shot"><img src="img/cities_campaign.jpg" alt=""></div>
+    <figure><div class="frame shot"><img src="img/cities_campaign.jpg" style="max-height:92mm;object-fit:cover" alt=""></div>
       <figcaption><b><span>Figure 8.2</span> One attacker, three cities.</b> Shared fingerprints reveal a campaign while 0 household readings are shared.</figcaption></figure>
   </div>
 </section>
@@ -785,7 +785,7 @@ cd app &amp;&amp; npm install &amp;&amp; npm test &amp;&amp; npm run build</pre>
       <tr><td><b>Simulated data</b></td><td>real feeders are noisier; numbers will drop</td><td>recalibrate on real 1 s frequency records and STEG-shaped profiles; measure the drop in a pilot</td></tr>
       <tr><td><b>Needs 1-second data</b></td><td>many installed meters report every 15 minutes</td><td>start on feeders with power-quality or concentrator data</td></tr>
       <tr><td><b>Trusted reference</b></td><td>we assume the transformer meter is honest</td><td>cross-check it against peers' shared pulse</td></tr>
-      <tr><td><b>Forger with local voltage</b></td><td>would pass both pulse tests</td><td>physics witnesses still apply; a Phase 3 test case</td></tr>
+      <tr><td><b>Forger on the feeder itself</b></td><td>a forger with physical access who also copies the street's local voltage would pass both pulse tests (the remote smart forger is caught, Section 9)</td><td>the Ohm and energy-balance witnesses still apply; not yet tested, next attack to add</td></tr>
       <tr><td><b>Demo vs benchmark</b></td><td>the app uses a shorter window for stage timing</td><td>all reported metrics come from the Python version</td></tr>
     </tbody>
   </table>
@@ -794,7 +794,7 @@ cd app &amp;&amp; npm install &amp;&amp; npm test &amp;&amp; npm run build</pre>
     <div><i>Phase 1</i><b>Method</b>Pulse tests, physics witnesses, 8 verdicts, benchmark, proposal.</div>
     <div><i>Final</i><b>Operator view</b>NABDH Live with investigation panel, clue charts, decisions, sealed log.</div>
     <div><i>Final</i><b>Noosphere</b>Five-city view: shared heartbeat, event confirmation, campaigns.</div>
-    <div><i>Final</i><b>Harder attacks</b>Smart forger copying the public frequency: caught.</div>
+    <div><i>Final</i><b>Harder attacks</b>Smart forger copying the public frequency: caught by the local feeder pulse in 41–51 s.</div>
     <div><i>Final</i><b>Fairness</b>Ohm's-law tie-breaker; 0 innocent homes flagged.</div>
   </div>
   <h2><span class="k">13.2</span>Next steps</h2>
