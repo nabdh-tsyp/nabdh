@@ -321,8 +321,8 @@ function paintCities() {
     let col = "#1f5fbf", text = i === 3 ? "live street, in step" : "in step";
     if (i === 3 && worst) { col = worst; text = `live street, ${bad} home${bad > 1 ? "s" : ""} need attention`; }
     if (ui.cityAttack.has(i)) { col = "#d7263d"; text = "replayed readings found"; }
-    if (performance.now() < ui.cityEvent) { col = "#5b4bc4"; text = "felt the dip, same second"; }
-    tmap.setCity(i, col, text); if (col === "#1f5fbf") inStep++;
+    if (performance.now() < ui.cityEvent) { col = "#5b4bc4"; text = "felt the dip"; }
+    tmap.setCity(i, col, text); if (col === "#1f5fbf" || col === "#5b4bc4") inStep++;   // a real event is felt in step
   }
   $("#net-step").textContent = `${inStep} of 5`;
   $("#net-sig").textContent = ui.sigs.toLocaleString("en");
@@ -385,9 +385,9 @@ $("#btn-pause").onclick = e => { ui.paused = !ui.paused; e.target.textContent = 
 const STORY = [
   { t: "This is one street in Sfax", b: "24 homes and one transformer. Every home has a smart meter that reports its electricity every second.", cam: "wide" },
   { t: "Computers act on those readings", b: "They send the bills, plan the grid and react to problems. If a reading is wrong, the computer does the wrong thing, and nobody notices.", cam: "wide" },
-  { t: "Readings can be wrong for many reasons", b: "A broken sensor. A person stealing electricity. A hacker sending fake numbers. Or a real problem on the grid. The first three must be stopped. The last one must be trusted.", cam: "house" },
+  { t: "Readings can be wrong for many reasons", b: "A broken sensor. A person stealing electricity. A hacker sending fake numbers. Or a real problem on the grid. The first three must be caught. The last one must be trusted.", cam: "house" },
   { t: "The grid has a heartbeat", b: "Grid frequency is never exactly 50 Hz. It moves a tiny bit every second, the same for every home at the same moment. The thin rings on the ground show it: honest homes beat together.", cam: "house" },
-  { t: "Fake data has no heartbeat", b: "A real meter records this heartbeat just by measuring. Invented or replayed numbers cannot follow it. The small screen at the bottom left compares one home with the grid. The two lines should move together.", cam: "house" },
+  { t: "Fake data has no heartbeat", b: "A real meter records this heartbeat just by measuring. Invented numbers cannot follow it. Replayed numbers follow an old heartbeat, not today's. The small screen at the bottom left compares one home with the grid. The two lines should move together.", cam: "house" },
   { t: "NABDH listens, explains, and asks", b: "When a home falls out of step, or its numbers break the laws of physics, NABDH says so in one sentence, shows how sure it is, and lets a person decide before anyone is accused.", cam: "wide" },
   { t: "Your turn", b: "Pick an attack at the bottom of the screen, then click a house. NABDH is not told what you did. Then trip a power plant: every home moves together, and NABDH trusts it.", cam: "wide" },
 ];

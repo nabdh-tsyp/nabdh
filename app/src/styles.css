@@ -254,3 +254,11 @@ body.cities.mapintro .dock, body:has(.maphost.intro) .dock { opacity: .0; pointe
 body.cities .caption { top: auto; bottom: 150px; left: auto; right: 28px; width: min(520px, 34vw); text-align: left; font-size: 24px; transform: translateY(8px); }
 body.cities .caption.on { transform: none; }
 body.cities .caption::after { margin: 10px 0 0; }
+/* smaller screens and projectors: the whole attack bar must stay visible */
+@media (max-width: 1400px) {
+  .atk, .heal { padding: 9px 10px; font-size: 13.5px; }
+  .label { padding: 0 4px 0 8px; font-size: 12px; }
+}
+@media (max-width: 1150px) { .label { display: none; } .atk, .heal { padding: 8px 8px; font-size: 13px; } }
+/* on the map, when a card explains the event, the caption would only repeat its title */
+body.cities:has(#note:not([hidden])) .caption { opacity: 0 !important; }

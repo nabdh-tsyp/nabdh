@@ -93,10 +93,18 @@ export class Detector {
     if (Math.abs(d) > TH.step && Math.abs(d) >= Math.abs(prevB - prevA)) {
       let best = -1, bestErr = 1e9;
       let liar = false;
+      const step = (buf, j) => median(this.win(buf, j, h, t + h - 1)) - median(this.win(buf, j, h, t - 1));
+      const dV = Array.from({ length: N }, (_, j) => step(this.m.v, j));
       for (let j = 0; j < N; j++) {
-        const dP = median(this.win(this.m.p, j, h, t + h - 1)) - median(this.win(this.m.p, j, h, t - 1));
+        const dP = step(this.m.p, j);
         const ratio = -dP / d;
         if (this.untrusted[j]) { if (Math.abs(ratio) > 0.3) liar = true; continue; }
+        if (Math.abs(ratio - 1) >= 0.4) continue;
+        // Ohm's law tie-breaker: a home that really uses less sees its own voltage rise
+        // (less current through its service wire). A meter that only reports less does not.
+        const nb = (dV[Math.max(0, j - 1)] + dV[Math.min(N - 1, j + 1)]) / 2;
+        const expect = R_SERV * Math.max(0.5, -step(this.m.i, j));
+        if (d > 0 && (dV[j] - nb) / expect > 0.5) continue;      // the drop was real: honest home
         if (Math.abs(ratio - 1) < bestErr) { bestErr = Math.abs(ratio - 1); best = j; }
       }
       if (!liar && best >= 0 && bestErr < 0.4) {

@@ -9,7 +9,7 @@ export const LOOK = {
   [V.FABRICATED]: { color: "#D7263D", word: "Fake readings" },
   [V.REPLAY]:     { color: "#D7263D", word: "Old readings re-sent" },
   [V.STUCK]:      { color: "#7A8091", word: "Frozen sensor" },
-  [V.BIAS]:       { color: "#E2552B", word: "Hidden consumption" },
+  [V.BIAS]:       { color: "#E2552B", word: "Under-reported energy" },
   [V.DRIFT]:      { color: "#D98E04", word: "Sensor drifting" },
   [V.FAULT]:      { color: "#D98E04", word: "Bad connection" },
 };
@@ -36,8 +36,8 @@ export function describe(v, f, house, feeder) {
       why: `Its reading has not changed at all for ${pct(f.frozen)} of the last 30 seconds. Real electricity always moves a little.`,
       act: "Readings blocked. Technician ticket opened." };
     case V.BIAS: return {
-      title: `${h} is hiding part of its consumption`,
-      why: `${f.gap.toFixed(1)} kW left the transformer without reaching any meter. It started at the exact second ${h}'s reading dropped by the same amount.`,
+      title: `${h}'s meter reports less than the home uses`,
+      why: `${f.gap.toFixed(1)} kW left the transformer without reaching any meter. It started at the exact second ${h}'s reading dropped by the same amount, while the home's voltage shows its real use did not change. Tampering or a faulty meter: a person checks before anyone is billed or blamed.`,
       act: "Bills on hold. Field inspection requested." };
     case V.DRIFT: return {
       title: `${h}'s voltage sensor is drifting`,

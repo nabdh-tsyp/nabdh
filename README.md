@@ -43,7 +43,7 @@ laptop.
 
 ![Baseline comparison](results/figures/fig3_baseline_comparison.png)
 
-Weak spots, measured: under-reporting meters (BIAS) are caught in 46 % of windows, because a
+Weak spots, measured in the Phase 1 Python version: under-reporting meters (BIAS) are caught in 46 % of windows, because a
 meter that draws little power or exports PV hides its bias inside the noise. Equipment faults
 are always flagged but 41 % of the windows get the label DRIFT instead of EQUIPMENT_FAULT.
 Both are Phase 2 work. Full numbers are in [`results/metrics.json`](results/metrics.json).
@@ -117,6 +117,7 @@ Examples of the explanations NABDH writes are in
 - [Governance design](docs/governance.md): who decides, canaries, audit log
 - [Noosphere design](docs/noosphere.md): what nodes share and what stays local
 - [Data card](data/README.md): how every anomaly was generated
+- [Related work](docs/related_work.md): what NABDH builds on, and what it adds
 
 ## License
 
