@@ -31,8 +31,8 @@ svg { overflow: visible; }
 .slide.active > *:nth-child(2) { animation-delay: .07s; } .slide.active > *:nth-child(3) { animation-delay: .14s; } .slide.active > *:nth-child(4) { animation-delay: .21s; } .slide.active > *:nth-child(n+5) { animation-delay: .26s; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 .s1.active > .grid, .s1.active > .orb, .s14.active > .burst { animation: none; }
-.s1.active .disc { animation: pop .9s var(--spring) both .1s; } .s1.active .bot { animation: pop 1s var(--spring) both .25s; } .s1.active .bubble { animation: pop .7s var(--spring) both .7s; }
-.s1.active .sat { animation: pop .6s var(--spring) both; } .s1.active .sat:nth-of-type(2) { animation-delay: .4s; }
+.s1.active .disc { animation: pop .9s var(--spring) both .1s; } .s1.active .bot { animation: pop 1s var(--spring) both .25s; } 
+
 @keyframes pop { from { opacity: 0; transform: scale(.6); } }
 .box { transition: transform .25s var(--ease), box-shadow .25s var(--ease); }
 .box:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
@@ -85,7 +85,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
 .s1 { background: var(--screen); padding: 0; }
 .s1 .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px); background-size: 40px 40px; }
 .s1 .orb { position: absolute; left: 120px; top: 170px; width: 560px; height: 560px; }
-.s1 .orbit { position: absolute; inset: 0; border: 2px dashed rgba(255,255,255,.2); border-radius: 50%; animation: spin 80s linear infinite; }
+.s1 .orbit { pointer-events: none; position: absolute; inset: 0; border: 2px dashed rgba(255,255,255,.2); border-radius: 50%; animation: spin 80s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 .s1 .disc { position: absolute; inset: 60px; border-radius: 50%; background: var(--trace); border: 3px solid var(--ink); box-shadow: 12px 12px 0 #000; overflow: hidden; }
 .s1 .disc::after { content: ""; position: absolute; inset: 26px; border-radius: 50%; border: 2px dashed rgba(14,18,23,.3); }
@@ -326,6 +326,32 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
 .s14 .anon { margin-top: 26px; font: 600 15px var(--mono); color: #8e877a; }
 .s14 svg.bot { position: absolute; right: 170px; top: 250px; width: 290px; height: 362px; }
 
+
+/* mascot interactions */
+.s1 .sats { position: absolute; inset: 0; animation: spin 26s linear infinite; pointer-events: none; }
+.s1 .sats .sat { animation: spin 26s linear infinite reverse; }
+.s1 .orb.talk .sats, .s1 .orb.talk .sats .sat { animation-duration: 5s; }
+.s1 .bot { cursor: pointer; transform-origin: 50% 90%; }
+.s1 .bubble { transform: scale(0) rotate(-14deg); transform-origin: 10% 110%; transition: transform .5s var(--spring); }
+.s1 .orb.talk .bubble { transform: scale(1) rotate(-6deg); }
+.jump { animation: jump .7s var(--spring) !important; }
+@keyframes jump { 0% { transform: none; } 18% { transform: scale(1.14, .82); } 45% { transform: translateY(-16%) scale(.94, 1.08) rotate(-4deg); } 70% { transform: translateY(0) scale(1.04, .96); } 100% { transform: none; } }
+.mbtn { position: relative; display: inline-grid; place-items: center; cursor: pointer; flex: none; }
+.mbtn .badge { transform-origin: 50% 90%; }
+.mbtn .ring2 { position: absolute; inset: -12px; border-radius: 50%; border: 2px dashed var(--amber-d); opacity: 0; transform: scale(.5); transition: opacity .3s, transform .45s var(--spring); pointer-events: none; }
+.mbtn .ring2 i { position: absolute; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); }
+.mbtn .ring2 i:nth-child(1) { left: -6px; top: 50%; margin-top: -5px; background: var(--trace); }
+.mbtn .ring2 i:nth-child(2) { right: -6px; top: 50%; margin-top: -5px; background: var(--red); }
+.mbtn .ring2 i:nth-child(3) { left: 50%; top: -6px; margin-left: -5px; background: var(--amber); }
+.mbtn.talk .ring2 { opacity: 1; transform: scale(1); animation: spin 2.4s linear infinite; }
+.mbtn .say { position: absolute; left: 34px; bottom: 52px; white-space: nowrap; background: #fffdf8; color: var(--ink); border: 2.5px solid var(--ink); border-radius: 12px; padding: 6px 13px; font: 800 18px Bricolage; letter-spacing: 0; box-shadow: 3px 3px 0 var(--ink); z-index: 4;
+  transform: scale(0) rotate(-12deg); transform-origin: 0 100%; transition: transform .45s var(--spring); pointer-events: none; }
+.mbtn .say::after { content: ""; position: absolute; left: 10px; bottom: -8px; width: 12px; height: 12px; background: #fffdf8; border-right: 2.5px solid var(--ink); border-bottom: 2.5px solid var(--ink); transform: rotate(45deg); }
+.mbtn.talk .say { transform: scale(1) rotate(-4deg); }
+.nextc svg.bot, .s14 svg.bot { cursor: pointer; transform-origin: 50% 90%; }
+.s14 .say14 { position: absolute; right: 380px; top: 220px; background: #fffdf8; color: var(--ink); border: 3px solid var(--ink); border-radius: 16px; padding: 10px 18px; font: 800 28px Bricolage; box-shadow: 5px 5px 0 #000; transform: scale(0) rotate(-12deg); transform-origin: 100% 100%; transition: transform .5s var(--spring); }
+.s14.talk .say14 { transform: scale(1) rotate(4deg); }
+
 /* notes / overview */
 #notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 34vh; overflow: auto; background: #111; color: #eee; font: 500 20px/1.5 Atkinson; padding: 16px 28px 20px; z-index: 30; display: none; border-top: 3px solid var(--amber); }
 #notes.on { display: block; } #notes h4 { margin: 0 0 6px; font: 800 13px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--amber); }
@@ -398,11 +424,13 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
       <div class="orbit"></div>
       <div class="disc"><svg class="ecg" viewBox="0 0 440 60" preserveAspectRatio="none"><path d="M0 30h150l10-18 12 36 10-30 8 12h250" fill="none" stroke="#0e1217" stroke-width="4" stroke-linejoin="round" opacity=".5"/></svg></div>
       <svg class="bot" viewBox="0 0 120 150"><use href="#bot"/></svg>
-      <div class="bubble">Asslema!</div>
-      <div class="sat" style="left:248px;top:-32px"><svg class="ico"><use href="#i-pulse"/></svg></div>
-      <div class="sat" style="left:-32px;top:248px"><svg class="ico"><use href="#i-house"/></svg></div>
-      <div class="sat" style="left:528px;top:248px"><svg class="ico"><use href="#i-shield"/></svg></div>
-      <div class="sat" style="left:248px;top:528px"><svg class="ico"><use href="#i-globe"/></svg></div>
+      <div class="bubble" id="hello">Asslema!</div>
+      <div class="sats">
+        <div class="sat" style="left:248px;top:-32px"><svg class="ico"><use href="#i-pulse"/></svg></div>
+        <div class="sat" style="left:-32px;top:248px"><svg class="ico"><use href="#i-house"/></svg></div>
+        <div class="sat" style="left:528px;top:248px"><svg class="ico"><use href="#i-shield"/></svg></div>
+        <div class="sat" style="left:248px;top:528px"><svg class="ico"><use href="#i-globe"/></svg></div>
+      </div>
     </div>
     <div class="txt">
       <span class="tag1">Project presentation · EnergyMind Tunisia</span>
@@ -680,6 +708,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
     <div class="term"><div id="termtxt"></div></div>
     <a class="go" href="../app/dist/nabdh-live.html" target="_blank">Now attack it yourself →</a>
     <div class="anon">Anonymous submission · TSYP14 EnergyMind Tunisia</div>
+    <div class="say14">Yalla, attack me!</div>
     <svg class="bot" viewBox="0 0 120 150"><use href="#bot"/></svg>
   </section>
 
@@ -707,7 +736,7 @@ addEventListener("resize", fit); fit();
 
 /* navigation */
 const enterHooks = {}; const stepHooks = [];
-function show(i, back = false) {
+let show = function (i, back = false) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   slides.forEach((s, k) => { s.classList.toggle("active", k === i); s.classList.toggle("past", k < i); });
   const s = slides[i]; cur = i;
@@ -976,6 +1005,32 @@ zoom.onclick = closeZoom;
     }, 36);
   };
 })();
+
+
+/* mascot: click to pop, talk and orbit (every slide) */
+const SAY = { 1: "Every second, a number!", 2: "Not every number is honest.", 3: "Real or fake? Ask me.", 4: "Feel the pulse: 50 Hz!", 5: "Four witnesses, for free.", 6: "The first yes decides.", 7: "97% right. Not bad!", 8: "Go on, attack me!", 9: "I flag. You decide.", 10: "Your secrets stay home.", 11: "Zero hardware!", 12: "Honest is better." };
+const HELLO = ["Asslema!", "Ahla bik!", "Labes?", "Marhba!"];
+function jump(node) { node.classList.toggle("jump", false); node.getBoundingClientRect(); node.classList.add("jump"); setTimeout(() => node.classList.toggle("jump", false), 720); }
+function talk(host, ms = 2600) { clearTimeout(host._t); host.classList.add("talk"); host._t = setTimeout(() => host.classList.toggle("talk", false), ms); }
+slides.forEach((sl, k) => {
+  const b = sl.querySelector(":scope > h2 > .badge"); if (!b) return;
+  const w = document.createElement("span"); w.className = "mbtn"; b.replaceWith(w);
+  w.innerHTML = `<span class="ring2"><i></i><i></i><i></i></span><span class="say">${SAY[k] || "Asslema!"}</span>`; w.prepend(b);
+  w.addEventListener("click", e => { e.stopPropagation(); jump(b); talk(w); });
+});
+let hi = 0;
+const orb = $(".s1 .orb"), tbot = $(".s1 .bot");
+tbot.addEventListener("click", () => { $("#hello").textContent = HELLO[hi++ % HELLO.length]; jump(tbot); talk(orb, 3000); });
+const nbot = $(".nextc svg.bot"); nbot.addEventListener("click", () => jump(nbot));
+const cb = $(".s14 svg.bot"), s14 = $(".s14"); cb.addEventListener("click", () => { jump(cb); talk(s14, 2600); });
+$("#walker").style.cursor = "pointer"; $("#walker").addEventListener("click", () => jump($("#walker svg")));
+const greet = i => setTimeout(() => {
+  if (cur !== i) return;
+  if (i === 0) { jump(tbot); talk(orb, 2800); }
+  else if (i === slides.length - 1) { jump(cb); talk(s14, 2800); }
+  else { const w = slides[i].querySelector(".mbtn"); if (w) { jump(w.querySelector(".badge")); talk(w, 2400); } }
+}, i === 0 ? 1300 : 750);
+const _show = show; show = function (i, back) { _show(i, back); greet(cur); };
 
 setInterval(() => { $$(".eye").forEach(e => e.setAttribute("height", 3)); setTimeout(() => $$(".eye").forEach(e => e.setAttribute("height", 17)), 140); }, 3800);
 
