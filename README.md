@@ -7,6 +7,18 @@ It sits between raw smart-meter data and any automated decision. For every meter
 minute it answers one question: *can this reading be trusted, and if not, is the grid
 misbehaving or is the data?*
 
+## Final deliverables
+
+| | |
+|---|---|
+| Report (25 pages) | [`docs/final/NABDH_Final_Report.pdf`](docs/final/NABDH_Final_Report.pdf) |
+| IEEE paper (4 pages) | [`docs/final/NABDH_IEEE_Paper.pdf`](docs/final/NABDH_IEEE_Paper.pdf) |
+| Demo video (2 min 55 s) | [`docs/final/NABDH_Demo.mp4`](docs/final/NABDH_Demo.mp4) |
+| Presentation (14 slides) | [`presentation/index.html`](presentation/index.html), open in a browser; → or Space for next, F fullscreen, N speaker notes |
+| NABDH Live (the product) | [`app/dist/nabdh-live.html`](app/dist/nabdh-live.html), one offline HTML file: attack a street of 24 homes and watch NABDH decide |
+
+![NABDH Live](docs/final/img/street.jpg)
+
 ![NABDH architecture](results/figures/fig0_architecture.png)
 
 ## The idea in one paragraph
@@ -23,7 +35,7 @@ tampered meter and a burnt customer connection apart.
 
 ![Pulse comparison](results/figures/fig1_pulse_overlay.png)
 
-## Phase 1 results
+## Results
 
 Four simulated one-hour test episodes (summer evening, heatwave, Ramadan iftar, winter
 morning), 24 meters at 1 Hz, 40 injected data-quality anomalies, 4 real equipment faults and
@@ -43,7 +55,7 @@ laptop.
 
 ![Baseline comparison](results/figures/fig3_baseline_comparison.png)
 
-Weak spots, measured in the Phase 1 Python version: under-reporting meters (BIAS) are caught in 46 % of windows, because a
+Weak spots: under-reporting meters (BIAS) are caught in 46 % of windows, because a
 meter that draws little power or exports PV hides its bias inside the noise. Equipment faults
 are always flagged but 41 % of the windows get the label DRIFT instead of EQUIPMENT_FAULT.
 Both are Phase 2 work. Full numbers are in [`results/metrics.json`](results/metrics.json).
@@ -70,6 +82,9 @@ notebooks/        NABDH_demo.ipynb, executed walkthrough that renders on GitHub
 data/             the benchmark dataset and its data card
 results/          metrics, confusion matrix, decision log, example explanations, figures
 docs/             project proposal (Markdown + PDF), governance and noosphere designs
+  final/          final report and IEEE paper (HTML sources + PDFs), demo video, screenshots
+app/              NABDH Live: 3D browser demo (src/), its tests (test/), the built file (dist/)
+presentation/     the 14-slide HTML deck, with its clips and images
 tests/            physics and guarantee checks (pytest)
 ```
 
@@ -93,6 +108,8 @@ python scripts/generate_dataset.py   # rebuilds data/ (seeded, identical every t
 python scripts/evaluate.py           # calibrates, detects, scores, writes results/
 python scripts/make_figures.py       # results/figures/*.png
 python -m pytest -q
+python scripts/build_final_docs.py   # rebuilds the report and paper PDFs
+cd app && npm install && npm test    # NABDH Live: 0 false alarms on innocent houses
 ```
 
 ## The eight verdicts
@@ -110,13 +127,6 @@ python -m pytest -q
 
 Examples of the explanations NABDH writes are in
 [`results/example_explanations.md`](results/example_explanations.md).
-
-## Final deliverables
-
-- [Full project report (PDF)](docs/final/NABDH_Final_Report.pdf)
-- [IEEE-format paper (PDF)](docs/final/NABDH_IEEE_Paper.pdf)
-- [Demo video (MP4, 3 min)](docs/final/NABDH_Demo.mp4)
-- [NABDH Live app](app/dist/nabdh-live.html), one offline HTML file
 
 ## Documents
 
