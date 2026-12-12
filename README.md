@@ -14,7 +14,7 @@ misbehaving or is the data?*
 | Report (25 pages) | [`docs/final/NABDH_Final_Report.pdf`](docs/final/NABDH_Final_Report.pdf) |
 | IEEE paper (4 pages) | [`docs/final/NABDH_IEEE_Paper.pdf`](docs/final/NABDH_IEEE_Paper.pdf) |
 | Demo video (2 min 55 s) | [`docs/final/NABDH_Demo.mp4`](docs/final/NABDH_Demo.mp4) |
-| Presentation (14 slides) | [`presentation/index.html`](presentation/index.html), open in a browser; → or Space for next, F fullscreen, N speaker notes |
+| Presentation (14 slides) | [`presentation/NABDH_Presentation.pptx`](presentation/NABDH_Presentation.pptx) (with speaker notes and the demo clips) and [PDF](presentation/NABDH_Presentation.pdf); the live, animated version is [`presentation/index.html`](presentation/index.html): open in a browser, → or Space for next, F fullscreen, N notes |
 | NABDH Live (the product) | [`app/dist/nabdh-live.html`](app/dist/nabdh-live.html), one offline HTML file: attack a street of 24 homes and watch NABDH decide |
 
 ![NABDH Live](docs/final/img/street.jpg)
