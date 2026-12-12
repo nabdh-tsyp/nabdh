@@ -9,6 +9,7 @@ import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js"
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
+import { SMAAPass } from "three/addons/postprocessing/SMAAPass.js";
 import { HorizontalTiltShiftShader } from "three/addons/shaders/HorizontalTiltShiftShader.js";
 import { VerticalTiltShiftShader } from "three/addons/shaders/VerticalTiltShiftShader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -112,8 +113,8 @@ export class Stage {
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.06, minDistance: 16, maxDistance: 110,
       maxPolarAngle: 1.38, minPolarAngle: 0.25, enablePan: false, autoRotate: !reduced, autoRotateSpeed: 0.25 });
     this.camera.position.set(46, 15, 15); this.controls.target.set(-2, 1.5, -1);
-    // multisampled buffers: the renderer's own antialias does not reach post-processing
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
+    // 8-bit buffers; edges are smoothed by an SMAA pass (MSAA here was 3x slower on integrated GPUs)
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType }));
     this.renderPass = new RenderPass(this.street, this.camera);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.7);
     // glow is blurry anyway: compute it at a fraction of the screen resolution
@@ -134,6 +135,7 @@ export class Stage {
     this.composer.addPass(this.renderPass); this.composer.addPass(this.gtao);
     this.composer.addPass(this.hTilt); this.composer.addPass(this.vTilt);
     this.composer.addPass(new OutputPass());
+    this.composer.addPass(new SMAAPass(1, 1));
     this.focusY = 0.5;
     this.ray = new THREE.Raycaster();
     this.tween = null; this.shake = 0;
