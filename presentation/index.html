@@ -68,6 +68,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
 
 .step { opacity: 0; transform: translateY(18px) scale(.985); filter: blur(3px); transition: opacity .5s var(--ease), transform .6s var(--ease), filter .5s var(--ease); }
 .step.on { filter: none; }
+.act { display: none; }
 .step.on { opacity: 1; transform: none; }
 
 .box { background: var(--card); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); }
@@ -494,7 +495,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
         <div class="stamp" id="st1"></div></div>
       <div class="panel4 box step"><h3>A good fake <span class="pill" style="--c:var(--red);--fc:#fff">it is fake</span></h3><div class="sub4">House 7 (red) looks perfectly normal.</div>
         <div class="scope"><svg id="p-fake" viewBox="0 0 500 250" preserveAspectRatio="none"></svg></div>
-        <div class="stamp" id="st2"></div></div>
+        <div class="stamp" id="st2"></div></div><i class="step act" data-do="ask:nabdh" data-undo="ask:classic"></i>
       <div class="step">
         <div class="stat4 box"><b>35%</b><span>of real grid events called <strong>bad data</strong> by the classic detector</span></div>
         <div class="stat4 box"><b>5%</b><span>of real problems it catches</span></div>
@@ -507,7 +508,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
   <section class="slide" data-chip="The idea" data-title="The grid has a heartbeat"
     data-notes="Grid frequency is never exactly 50 hertz. It wobbles a tiny bit every second, and every device on the grid sees the same wobble at the same moment. Tunisia shares this heartbeat with Algeria, Morocco and continental Europe. A real meter records it just by measuring. Click fake: its own wobble, out of step. Click replay: it follows an old heartbeat. NABDH searches back and even finds how old it is.">
     <h2><svg class="badge"><use href="#bot"/></svg>The grid has a heartbeat. Real meters carry it.</h2>
-    <div class="hb">
+    <div class="hb"><i class="step act" data-do="mode:fake" data-undo="mode:real"></i><i class="step act" data-do="mode:replay" data-undo="mode:fake"></i>
       <div class="scope">
         <div class="leg"><span><i style="background:#39d98a"></i>grid heartbeat · transformer</span><span><i id="mcol" style="background:#fff"></i><span id="mname">house 7 · the meter</span></span></div>
         <canvas id="hbc" width="1100" height="470"></canvas>
@@ -542,7 +543,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
     data-notes="Every 30 seconds, for every meter, NABDH asks six questions in a fixed order. The first yes decides. Let me walk one case. Replay: not frozen, but today's heartbeat is missing, and it matches the heartbeat from 7 minutes ago. Loose wire: question three, the voltage error grows with the home's own current. Plant trip: question five, everyone moved together, so it is the grid. Every verdict comes with a confidence and one sentence an operator can check.">
     <h2><svg class="badge"><use href="#bot"/></svg>Six questions, in order. The first "yes" decides.</h2>
     <div class="dec">
-      <div class="flow" id="flow">
+      <div class="flow" id="flow"><i class="step act" data-do="case:replay" data-undo="case:idle"></i><i class="step act" data-do="case:loose" data-undo="case:replay"></i><i class="step act" data-do="case:trip" data-undo="case:loose"></i>
         <div class="fq" style="--c:var(--amber)"><span class="n">1</span><div><b>Is the reading frozen?</b><small>Real voltage always moves a little.</small></div><span class="yes">yes</span><span class="pill vp" style="--c:var(--amber)">frozen sensor</span></div>
         <div class="fq" style="--c:var(--red)"><span class="n">2</span><div><b>Is today's heartbeat missing?</b><small>Then search the last 40 min for an old one.</small></div><span class="yes">yes</span><span class="pill vp" style="--c:var(--red);--fc:#fff">replay · fake</span></div>
         <div class="fq" style="--c:var(--amber)"><span class="n">3</span><div><b>Is the voltage off Ohm's law?</b><small>Error grows with its own current: a real wire.</small></div><span class="yes">yes</span><span class="pill vp" style="--c:var(--amber)">drift · loose wire</span></div>
@@ -598,6 +599,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
         <div class="clip step" style="--c:var(--amber)"><video src="clips/loose.mp4" poster="img/loose.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Loose wire: send a crew</div></div>
         <div class="clip step" style="--c:var(--violet)"><video src="clips/trip.mp4" poster="img/trip.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Plant trip: real, trust it</div></div>
       </div>
+<i class="step act" data-do="zoom:clips/replay.mp4" data-undo="zoom:close"></i><i class="step act" data-do="zoom:clips/steal.mp4" data-undo="zoom:clips/replay.mp4"></i><i class="step act" data-do="zoom:clips/loose.mp4" data-undo="zoom:clips/steal.mp4"></i><i class="step act" data-do="zoom:clips/trip.mp4" data-undo="zoom:clips/loose.mp4"></i><i class="step act" data-do="zoom:close" data-undo="zoom:clips/trip.mp4"></i>
       <div class="steps9">
         <div class="st9"><span class="n">1</span><div><b>Pick an attack</b><span>Replay, fake, reports less, loose wire, smart forger, plant trip.</span></div></div>
         <div class="st9"><span class="n">2</span><div><b>Click any house</b><span>In a 3D street of 24 homes in Sfax.</span></div></div>
@@ -621,7 +623,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
       <div class="step">
         <div class="chainhd"><span class="eyebrow" style="margin:0">Sealed decision log</span><button class="tbtn" id="tamper" style="--c:var(--red)">Change one old decision</button></div>
         <div id="chain"></div>
-      </div>
+      </div><i class="step act" data-do="tamper:on" data-undo="tamper:off"></i>
     </div>
   </section>
 
@@ -655,6 +657,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
           <div class="it"><span class="ring"><svg class="ico"><use href="#i-map"/></svg></span><div><b>The street's wiring</b><span>A gift to attackers.</span></div></div>
         </div></div>
     </div>
+  <i class="step act" data-do="zoom:clips/cities.mp4" data-undo="zoom:close"></i><i class="step act" data-do="zoom:close" data-undo="zoom:clips/cities.mp4"></i>
   </section>
 
   <!-- 12 IMPACT -->
@@ -735,7 +738,8 @@ function fit() { const s = Math.min(innerWidth / 1600, innerHeight / 900); stage
 addEventListener("resize", fit); fit();
 
 /* navigation */
-const enterHooks = {}; const stepHooks = [];
+const enterHooks = {}; const stepHooks = []; const VERB = {};
+const run = cmd => { if (!cmd) return; const k = cmd.indexOf(":"); const v = VERB[cmd.slice(0, k)]; if (v) v(cmd.slice(k + 1)); };
 let show = function (i, back = false) {
   i = Math.max(0, Math.min(slides.length - 1, i));
   slides.forEach((s, k) => { s.classList.toggle("active", k === i); s.classList.toggle("past", k < i); });
@@ -751,18 +755,23 @@ let show = function (i, back = false) {
   $$(".slide video").forEach(v => { if (s.contains(v) && (back || !v.closest(".step"))) v.play().catch(() => {}); else v.pause(); });
   $("#nh").textContent = `${i + 1}. ${s.dataset.title}`; $("#nb").textContent = s.dataset.notes || "";
   $$("#ovg button").forEach((b, k) => b.classList.toggle("cur", k === i));
+  if (typeof closeZoom === "function") closeZoom();
   if (enterHooks[i]) enterHooks[i](back);
+  if (back) s.querySelectorAll(".act").forEach(a => { if (!a.dataset.do.startsWith("zoom")) run(a.dataset.do); });
   stepHooks.forEach(f => f());
   if (!t0) t0 = Date.now();
 }
 function next() {
   const hidden = slides[cur].querySelector(".step:not(.on)");
-  if (hidden) { hidden.classList.add("on"); hidden.querySelectorAll("video").forEach(v => v.play().catch(() => {})); stepHooks.forEach(f => f()); return; }
+  const zoomOpen = $("#zoom").classList.contains("on");
+  if (zoomOpen && !(hidden && (hidden.dataset.do || "").startsWith("zoom"))) { closeZoom(); return; }
+  if (hidden) { hidden.classList.add("on"); hidden.querySelectorAll("video").forEach(v => v.play().catch(() => {})); run(hidden.dataset.do); stepHooks.forEach(f => f()); return; }
   if (cur < slides.length - 1) show(cur + 1);
 }
 function prev() {
   const shown = [...slides[cur].querySelectorAll(".step.on")].pop();
-  if (shown) { shown.classList.remove("on"); stepHooks.forEach(f => f()); return; }
+  if (shown) { shown.classList.remove("on"); run(shown.dataset.undo); stepHooks.forEach(f => f()); return; }
+  if ($("#zoom").classList.contains("on")) { closeZoom(); return; }
   if (cur > 0) show(cur - 1, true);
 }
 addEventListener("keydown", e => {
@@ -783,6 +792,7 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
 const zoom = $("#zoom"), zv = zoom.querySelector("video");
 function openZoom(src, t = 0) { zv.src = src; zv.currentTime = t; zoom.classList.add("on"); zv.play().catch(() => {}); }
 function closeZoom() { zoom.classList.remove("on"); zv.pause(); }
+VERB.zoom = a => a === "close" ? closeZoom() : openZoom(a);
 $$(".clip").forEach(c => c.addEventListener("click", () => { const v = c.querySelector("video"); openZoom(v.src, v.currentTime); }));
 zoom.onclick = closeZoom;
 
@@ -826,7 +836,7 @@ zoom.onclick = closeZoom;
   };
   const set = m => { [$("#st1"), $("#st2")].forEach((st, k) => { const [c, w, r, x] = S[m][k]; st.className = `stamp ${c}`; st.innerHTML = `<span class="who">${w}</span><span class="rs">${r}</span><span class="mark">${x}</span>`; }); $$("[data-ask]").forEach(b => b.classList.toggle("sel", b.dataset.ask === m)); };
   $$("[data-ask]").forEach(b => b.onclick = () => set(b.dataset.ask)); set("classic");
-  enterHooks[3] = () => set("classic");
+  enterHooks[3] = () => set("classic"); VERB.ask = set;
 })();
 
 /* 5: heartbeat */
@@ -857,7 +867,7 @@ zoom.onclick = closeZoom;
   (function loop() { if (slides[cur].contains(cv)) draw(); requestAnimationFrame(loop); })();
   const setMode = m => { mode = m; searchT = 0; $$(".mode").forEach(x => x.classList.toggle("sel", x.dataset.m === m)); $("#mcol").style.background = M[m].col; $("#mname").textContent = M[m].name; $("#hbv").textContent = M[m].v; };
   $$(".mode").forEach(b => b.onclick = () => setMode(b.dataset.m));
-  enterHooks[4] = () => setMode("real");
+  enterHooks[4] = () => setMode("real"); VERB.mode = setMode;
 })();
 
 /* 6: street witnesses */
@@ -938,6 +948,7 @@ zoom.onclick = closeZoom;
   });
   idle();
   enterHooks[6] = () => { timers.forEach(clearTimeout); $("#flow").classList.remove("run"); rows.forEach(r => r.classList.remove("pass", "hit")); $$("[data-case]").forEach(x => x.classList.remove("sel")); idle(); };
+  VERB.case = n => n === "idle" ? enterHooks[6]() : $(`[data-case="${n}"]`).click();
 })();
 
 /* 10: sealed chain */
@@ -960,7 +971,7 @@ zoom.onclick = closeZoom;
     $("#tamper").classList.toggle("sel", tampered);
   }
   $("#tamper").onclick = () => { tampered = !tampered; render(); };
-  render(); enterHooks[9] = () => { tampered = false; render(); };
+  render(); enterHooks[9] = () => { tampered = false; render(); }; VERB.tamper = v => { tampered = v === "on"; render(); };
 })();
 
 /* 11: cities */
