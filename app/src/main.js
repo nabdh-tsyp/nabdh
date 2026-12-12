@@ -411,12 +411,12 @@ $("#btn-story").onclick = () => { if (stage.view !== "street") $("#view-switch")
 // watch real frame times and step down on a slow PC; gaps over 250 ms are a hidden tab
 const perf = { t0: performance.now(), samples: [], checks: 0 };
 function autoQuality(ms) {
-  if (perf.checks > 3 || ms > 250) return;
+  if (stage.hq || perf.checks > 3 || ms > 250) return;
   perf.samples.push(ms);
   if (performance.now() - perf.t0 < 1500 || perf.samples.length < 20) return;
   const avg = perf.samples.reduce((a, b) => a + b, 0) / perf.samples.length;
   perf.samples = []; perf.t0 = performance.now(); perf.checks++;
-  if (avg > 30 && stage.quality > 0) { stage.setQuality(stage.quality - 1); perf.checks = 0; }
+  if (avg > 40 && stage.quality > 1) { stage.setQuality(stage.quality - 1); perf.checks = 0; }
 }
 
 // ------------------------------------------------------------------ go

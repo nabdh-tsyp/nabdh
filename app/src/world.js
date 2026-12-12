@@ -54,20 +54,9 @@ export function loadMaterials(renderer) {
     concrete: std({ color: 0xbdb8ae, roughness: 0.95 }),
     steel: std({ color: 0x6f7a72, roughness: 0.55, metalness: 0.5 }),
   };
-  M.grill = makeGrill();
   return M;
 }
 
-// an iron window grill drawn once on a canvas (arabesque bars), used with alpha
-function makeGrill() {
-  const c = document.createElement("canvas"); c.width = c.height = 128;
-  const g = c.getContext("2d"); g.strokeStyle = "#16181b"; g.lineWidth = 5;
-  for (let x = 8; x < 128; x += 24) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, 128); g.stroke(); }
-  g.lineWidth = 3;
-  for (let y = 16; y < 128; y += 32) for (let x = 8; x < 120; x += 24) { g.beginPath(); g.arc(x + 12, y, 10, 0, Math.PI * 2); g.stroke(); }
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
-  return new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, transparent: false, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.4 });
-}
 
 export function loadSky(renderer, scenes) {
   const src = A().sky; if (!src) return;
@@ -194,11 +183,19 @@ export function makeHouse(j, M, bins) {
     bins.add(M.glass, placed(new THREE.ShapeGeometry(archShape(ww, wh), 10), wx, wy - wh / 2, wz, rot));
     bins.add(M.stone, placed(framed(archShape(ww + 0.24, wh + 0.12), archShape(ww, wh), 0.12), wx, wy - wh / 2 - 0.06, wz, rot));
     bins.add(M.stone, placed(box(ww + 0.34, 0.07, 0.2), wx, wy - wh / 2 - 0.07, wz + Math.cos(rot) * 0.08, rot));   // sill
-    bins.add(M.grill, placed(new THREE.PlaneGeometry(ww, wh * 0.82), wx, wy - wh * 0.1, wz + Math.cos(rot) * 0.1, rot));
-    const open = r(0.15, 0.5);                                // shutters, nearly closed against the sun
-    for (const sgn of [-1, 1]) {
-      const hx = wx + Math.cos(rot) * sgn * (ww / 2 + 0.12), hz = wz + Math.cos(rot) * 0.13;
-      bins.add(M.door, placed(box(ww / 2, wh * 0.92, 0.04, 1.2), hx + Math.cos(rot) * sgn * (ww / 4) * Math.cos(open), wy - 0.04, hz + Math.cos(rot) * (ww / 4) * Math.sin(open), rot + sgn * Math.sign(Math.cos(rot)) * open));
+    // wrought-iron grill as real bars inside the arch: vertical bars stop where the arch curves
+    const gz = wz + Math.cos(rot) * 0.07, cs = Math.cos(rot), rr = ww / 2, base = wy - wh / 2, spring = base + wh - rr;
+    for (let k = 1; k <= 4; k++) {
+      const bx = -rr + (ww * k) / 5, topY = spring + Math.sqrt(Math.max(0, rr * rr - bx * bx)) - 0.03;
+      const len = topY - (base + 0.02);
+      bins.add(M.iron, placed(new THREE.CylinderGeometry(0.014, 0.014, len, 6), wx + cs * bx, base + 0.02 + len / 2, gz, rot));
+    }
+    for (const hy of [base + wh * 0.3, spring - 0.02]) bins.add(M.iron, placed(box(ww - 0.04, 0.025, 0.025), wx, hy, gz, rot));
+    // louvred shutters folded flat against the wall on both sides, touching the stone frame
+    if (rnd() < 0.85) for (const sgn of [-1, 1]) {
+      const sx = wx + cs * sgn * (ww / 2 + 0.12 + ww * 0.24), sz = wz + cs * 0.03;
+      bins.add(M.door, placed(box(ww * 0.46, wh * 0.86, 0.04, 1.2), sx, base + wh * 0.45, sz, rot));
+      for (let k = 1; k < 7; k++) bins.add(M.iron, placed(box(ww * 0.44, 0.012, 0.012), sx, base + 0.06 + k * wh * 0.115, sz + cs * 0.025, rot));
     }
   }
   // plinth band where walls get dirty, coping on parapets, drain spouts through the parapet

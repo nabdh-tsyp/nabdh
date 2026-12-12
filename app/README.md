@@ -10,6 +10,9 @@ Double-click [`dist/nabdh-live.html`](dist/nabdh-live.html). It is one self-cont
 it works offline, from a USB stick, in any recent browser (Chrome, Edge, Firefox, Safari).
 Nothing to install.
 
+Recording a video? Add `?hq` to the address (`nabdh-live.html?hq`): it locks the highest quality
+(sharper resolution, shadows, ambient occlusion) instead of stepping down when the PC is busy.
+
 ## What you can do
 
 | Button | What it really does | What NABDH should say |

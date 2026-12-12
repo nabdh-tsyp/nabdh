@@ -92,7 +92,8 @@ export class Stage {
   constructor(canvas) {
     this.canvas = canvas;
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-    this.quality = 2; this.dpr = Math.min(devicePixelRatio, 1.5);
+    this.hq = /[?#&]hq\b/.test(location.href);            // ?hq: locked maximum quality, for recording
+    this.quality = 2; this.dpr = Math.min(devicePixelRatio * (this.hq ? 1.5 : 1), this.hq ? 2 : 1.5);
     this.renderer.setPixelRatio(this.dpr);
     this.renderer.toneMapping = THREE.AgXToneMapping;            // the photographic response used in architectural visualisation
     this.renderer.toneMappingExposure = 1.0;
@@ -109,8 +110,8 @@ export class Stage {
     Object.assign(this.controls, { enableDamping: true, dampingFactor: 0.06, minDistance: 16, maxDistance: 110,
       maxPolarAngle: 1.38, minPolarAngle: 0.25, enablePan: false, autoRotate: !reduced, autoRotateSpeed: 0.25 });
     this.camera.position.set(46, 15, 15); this.controls.target.set(-2, 1.5, -1);
-    // 8-bit buffers: half the memory traffic of the default half-float ones, no visible difference here
-    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.UnsignedByteType }));
+    // multisampled buffers: the renderer's own antialias does not reach post-processing
+    this.composer = new EffectComposer(this.renderer, new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: 4 }));
     this.renderPass = new RenderPass(this.street, this.camera);
     this.bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.85, 0.55, 0.7);
     // glow is blurry anyway: compute it at a fraction of the screen resolution
@@ -140,7 +141,7 @@ export class Stage {
   // automatic quality for whatever PC the demo runs on: 2 = full, 1 = lighter, 0 = lightest
   setQuality(q) {
     this.quality = q;
-    this.dpr = q === 2 ? Math.min(devicePixelRatio, 1.5) : q === 1 ? 1 : 0.75;
+    this.dpr = q === 2 ? Math.min(devicePixelRatio * (this.hq ? 1.5 : 1), this.hq ? 2 : 1.5) : 1;
     this.renderer.setPixelRatio(this.dpr);
     this.gtao.enabled = q === 2;
     this.hTilt.enabled = this.vTilt.enabled = false;
