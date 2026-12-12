@@ -175,7 +175,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
 
 /* 6 witnesses */
 .wit { position: relative; height: 480px; padding: 0; overflow: hidden; }
-.wit svg { width: 100%; height: 100%; display: block; }
+.wit canvas { width: 100%; height: 100%; display: block; object-fit: contain; }
 .layer { opacity: 0; transition: opacity .5s; } .layer.on { opacity: 1; }
 .wchips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 22px; }
 .wchip { display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; border: 2.5px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink); }
@@ -529,7 +529,7 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
   <section class="slide" data-chip="The idea" data-title="Four witnesses on every street"
     data-notes="So every real reading carries two watermarks for free. The grid heartbeat proves the moment. The street's own voltage rhythm, shared only by the homes on this transformer, proves the place, so even a forger who copies the public heartbeat fails. Then two laws check the numbers. Ohm's law predicts each home's voltage from the currents on the cable. Kirchhoff says the energy at the transformer must equal the sum of the meters plus losses.">
     <h2><svg class="badge"><use href="#bot"/></svg>Four witnesses on every street, for free</h2>
-    <div class="wit box"><svg viewBox="0 0 1420 480" id="witsvg"></svg></div>
+    <div class="wit box"><canvas id="witcv"></canvas></div>
     <div class="wchips">
       <div class="wchip step" style="--c:var(--trace-d)"><span class="ring"><svg class="ico"><use href="#i-clock"/></svg></span><div><b>Grid heartbeat</b><span>PROVES WHEN</span></div></div>
       <div class="wchip step" style="--c:var(--blue)"><span class="ring"><svg class="ico"><use href="#i-pin"/></svg></span><div><b>Street rhythm</b><span>PROVES WHERE</span></div></div>
@@ -875,56 +875,214 @@ zoom.onclick = closeZoom;
   enterHooks[4] = () => setMode("real"); VERB.mode = setMode;
 })();
 
-/* 6: street witnesses */
+/* 6: street witnesses: a small 3D street that comes alive one witness per Next */
 (function () {
-  const s = $("#witsvg"), ink = "#17191f";
-  const txt = (x, y, str, o = {}, parent = s) => { const t = el("text", Object.assign({ x, y, "font-family": "Atkinson", "font-size": 17, "font-weight": 700, fill: ink }, o), parent); t.textContent = str; return t; };
-  const L = [0, 1, 2, 3].map(i => el("g", { class: "layer" }, s));
-  el("line", { x1: 40, x2: 1380, y1: 400, y2: 400, stroke: "#cfc6b4", "stroke-width": 3 }, s);
-  el("path", { d: "M220 250 H 1232", stroke: ink, "stroke-width": 4, fill: "none" }, s);
-  el("rect", { x: 70, y: 200, width: 150, height: 200, rx: 14, fill: "#fffdf8", stroke: ink, "stroke-width": 3 }, s);
-  el("circle", { cx: 125, cy: 258, r: 26, fill: "none", stroke: ink, "stroke-width": 3 }, s); el("circle", { cx: 165, cy: 258, r: 26, fill: "none", stroke: ink, "stroke-width": 3 }, s);
-  el("rect", { x: 100, y: 318, width: 90, height: 46, rx: 8, fill: "#0e1217" }, s);
-  txt(145, 348, "kWh", { "font-family": "JetBrains Mono", fill: "#39d98a", "text-anchor": "middle", "font-size": 18 });
-  txt(145, 426, "Transformer meter", { "text-anchor": "middle", "font-size": 16 });
-  const hx = [330, 500, 670, 840, 1010, 1180], vy = k => 205 + k * 7 + (k > 2 ? (k - 2) * 4 : 0);
-  hx.forEach((x, k) => {
-    el("line", { x1: x, x2: x, y1: 250, y2: 296, stroke: ink, "stroke-width": 2.5 }, s);
-    el("path", { d: `M${x - 52} 330 L${x} 290 L${x + 52} 330 V400 H${x - 52} Z`, fill: "#fffdf8", stroke: ink, "stroke-width": 3, "stroke-linejoin": "round" }, s);
-    el("rect", { x: x - 20, y: 345, width: 40, height: 28, rx: 6, fill: "#0e1217" }, s);
-    el("path", { d: `M${x - 14} 359 h7 l3 -7 l5 13 l3 -6 h10`, stroke: "#39d98a", "stroke-width": 2, fill: "none" }, s);
-    txt(x, 426, `House ${[2, 5, 7, 12, 16, 21][k]}`, { "text-anchor": "middle", "font-size": 15, fill: "#464b57" });
+  const sec = slides[5], cv = $("#witcv"), g = cv.getContext("2d"), CW = 1420, CH = 480;
+  cv.width = CW * 2; cv.height = CH * 2; g.scale(2, 2);
+  const chips = Array.from(document.querySelectorAll(".wchip")), onAt = [0, 0, 0, 0, 0];
+  let level = 0, levelAt = 0;
+  const now = () => performance.now() / 1000;
+  stepHooks.push(() => {
+    const n = chips.filter(c => c.classList.contains("on")).length;
+    if (n !== level) { for (let k = level + 1; k <= n; k++) onAt[k] = now(); level = n; levelAt = now(); }
   });
-  // L0 heartbeat
-  const hb = wobble(160, 7, .05, 2.2);
-  el("rect", { x: 40, y: 18, width: 1340, height: 70, rx: 12, fill: "#dcf5e7", stroke: "#1f9d5f", "stroke-width": 2, "stroke-dasharray": "6 6" }, L[0]);
-  el("polyline", { points: hb.map((v, i) => `${60 + i * 8.3},${53 - v * 4}`).join(" "), fill: "none", stroke: "#1f9d5f", "stroke-width": 3, pathLength: 1, class: "draw" }, L[0]);
-  [145, ...hx].forEach(x => el("path", { d: `M${x} 90 V ${x === 145 ? 196 : 286}`, stroke: "#1f9d5f", "stroke-width": 2, "stroke-dasharray": "3 6" }, L[0]));
-  el("rect", { x: 52, y: 96, width: 745, height: 25, fill: "#fffdf8" }, L[0]);
-  txt(60, 113, "Grid heartbeat: the same wobble in the transformer and in every real meter → proves WHEN", { fill: "#146c40" }, L[0]);
-  // L1 street rhythm
-  const sr = wobble(140, 31, .2, 1.6);
-  el("polyline", { points: sr.map((v, i) => `${250 + i * 7},${168 - v * 5}`).join(" "), fill: "none", stroke: "#2f6fdc", "stroke-width": 2.6, pathLength: 1, class: "draw" }, L[1]);
-  el("path", { d: "M240 140 V 196 M1232 140 V 196", stroke: "#2f6fdc", "stroke-width": 2.5, "stroke-dasharray": "4 5" }, L[1]);
-  txt(1250, 150, "Street rhythm", { fill: "#2f6fdc", "font-size": 18 }, L[1]);
-  txt(1250, 172, "only this transformer", { fill: "#2f6fdc", "font-size": 14, "font-weight": 600 }, L[1]);
-  txt(1250, 193, "→ proves WHERE", { fill: "#2f6fdc", "font-size": 15 }, L[1]);
-  // L2 Ohm
-  el("path", { d: `M222 205 ${hx.map((x, k) => `L${x} ${vy(k)}`).join(" ")}`, stroke: "#a86f00", "stroke-width": 3.5, fill: "none", "stroke-dasharray": "10 5" }, L[2]);
-  hx.forEach((x, k) => el("circle", { cx: x, cy: vy(k), r: 6.5, fill: "#f2b632", stroke: ink, "stroke-width": 2 }, L[2]));
-  el("rect", { x: 1245, y: 214, width: 150, height: 58, rx: 10, fill: "#fdf0cb", stroke: "#a86f00", "stroke-width": 2 }, L[2]);
-  txt(1320, 239, "V̂ = V₀ − Σ I·R", { "text-anchor": "middle", "font-family": "JetBrains Mono", fill: "#a86f00", "font-size": 16 }, L[2]);
-  txt(1320, 260, "each home predicted", { "text-anchor": "middle", fill: "#a86f00", "font-size": 13 }, L[2]);
-  // L3 Kirchhoff
-  el("path", { d: "M1180 458 H 145 V 444", stroke: "#e0344b", "stroke-width": 3, fill: "none", pathLength: 1, class: "draw" }, L[3]);
-  hx.forEach(x => el("path", { d: `M${x} 442 V 458`, stroke: "#e0344b", "stroke-width": 3 }, L[3]));
-  el("path", { d: "M137 448 l8 -12 l8 12 z", fill: "#e0344b" }, L[3]);
-  el("rect", { x: 1245, y: 300, width: 150, height: 76, rx: 10, fill: "#fbe2e5", stroke: "#e0344b", "stroke-width": 2 }, L[3]);
-  txt(1320, 326, "Σ meters + losses", { "text-anchor": "middle", "font-family": "JetBrains Mono", fill: "#b51f35", "font-size": 15 }, L[3]);
-  txt(1320, 346, "= transformer", { "text-anchor": "middle", "font-family": "JetBrains Mono", fill: "#b51f35", "font-size": 15 }, L[3]);
-  txt(1320, 366, "energy adds up", { "text-anchor": "middle", fill: "#b51f35", "font-size": 13 }, L[3]);
-  const chips = $$(".wchip");
-  stepHooks.push(() => chips.forEach((c, i) => L[i].classList.toggle("on", c.classList.contains("on"))));
+  const ease = t => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const grow = (k, d = .9) => (level >= k ? ease((now() - onAt[k]) / d) : 0);
+
+  // ---- world: houses along x at z=0, cable on poles in front (z=CZ)
+  const HX = [-330, -165, 0, 165, 330, 495], HH = [96, 132, 104, 140, 100, 122], NAMES = [2, 5, 7, 12, 16, 21], TX = -520;
+  const HW = 62, HD = 55, CZ = 105, CY = 172, FORGER = [705, -10];
+  let yaw = -.06, pitch = .5; const D = 3000, F = 2380, CX = 90;
+  const P = (x, y, z) => {
+    x -= CX; const c = Math.cos(yaw), s = Math.sin(yaw), X = x * c - z * s, Z = x * s + z * c;
+    const cp = Math.cos(pitch), sp = Math.sin(pitch), Y = y * cp - Z * sp, d = D - (y * sp + Z * cp);
+    return [600 + X * F / d, 330 - Y * F / d, d];
+  };
+  const path = (pts, close) => { g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); if (close) g.closePath(); };
+  const poly = (pts, fill, stroke, lw = 1.8) => { path(pts, true); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.lineJoin = "round"; g.stroke(); } };
+  const rgb = (c, k = 1) => `rgb(${c.map(v => Math.min(255, Math.round(v * k))).join(",")})`;
+  const INK = "#17191f", GREEN = "#1f9d5f", TRACE = "#39d98a", BLUE = "#2f6fdc", AMBER = "#f2b632", AMBERD = "#a86f00", RED = "#e0344b";
+
+  function box(x0, x1, y0, y1, z0, z1, col) {      // visible faces only (screen winding), cartoon outline
+    const faces = [
+      [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0], 1.04],
+      [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], .94],
+      [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], .8],
+      [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], .84]];
+    for (const f of faces) {
+      const q = f.slice(0, 4).map(p => P(...p));
+      if ((q[1][0] - q[0][0]) * (q[2][1] - q[0][1]) - (q[1][1] - q[0][1]) * (q[2][0] - q[0][0]) >= 0) continue;
+      poly(q, rgb(col, f[4]), INK, 1.6);
+    }
+  }
+  const front = (xa, xb, ya, yb, z) => [P(xa, ya, z), P(xb, ya, z), P(xb, yb, z), P(xa, yb, z)];
+
+  // ---- signals: the public heartbeat (same everywhere) and this street's own rhythm
+  const hb = t => .55 * Math.sin(1.7 * t) + .3 * Math.sin(3.1 * t + 1) + .18 * Math.sin(6.3 * t + 2);
+  const sr = t => .5 * Math.sin(9.1 * t) + .3 * Math.sin(13.7 * t + .5) + .2 * Math.sin(21 * t + 1.3);
+  function screen(q, t, forger) {
+    poly(q, "#0e1217");
+    const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+    const x0 = Math.min(...xs) + 3, x1 = Math.max(...xs) - 3, y0 = Math.min(...ys), y1 = Math.max(...ys), h = y1 - y0;
+    const line = (f, col, lw, yc, amp) => { g.beginPath(); for (let i = 0; i <= 24; i++) { const x = x0 + (x1 - x0) * i / 24, v = f(t - (24 - i) * .05); i ? g.lineTo(x, yc + v * amp) : g.moveTo(x, yc + v * amp); } g.strokeStyle = col; g.lineWidth = lw; g.stroke(); };
+    const a1 = grow(1), a2 = grow(2);
+    g.globalAlpha = .45 + .55 * a1; line(hb, a1 > 0 ? TRACE : "#6b7280", 1.7, y0 + h * .38, h * .26); g.globalAlpha = 1;
+    if (a2 > 0) { g.globalAlpha = a2; line(forger ? () => 0 : sr, forger ? "#8a93a3" : "#6aa0ff", 1.5, y0 + h * .74, h * .14); g.globalAlpha = 1; }
+  }
+
+  function house(k, t) {
+    const x = HX[k], h = HH[k];
+    box(x - HW, x + HW, 0, h, -HD, HD, [248, 243, 232]);
+    box(x - HW, x + HW, h, h + 9, -HD, -HD + 8, [238, 231, 216]);                 // parapet at the back
+    if (h > 120) poly(front(x - 44, x - 18, 78, 104, HD + .5), "#20324f", INK, 1.2);  // upstairs window
+    const door = front(x - 46, x - 16, 0, 50, HD + .5); poly(door, "#2b5fb8", INK, 1.4);
+    const scr = front(x + 6, x + 52, 28, 60, HD + .5); screen(scr, now(), false);
+    const lab = P(x, -2, HD + 40); g.font = "700 13px Atkinson"; g.fillStyle = "#464b57"; g.textAlign = "center";
+    g.fillText(`House ${NAMES[k]}`, lab[0], lab[1] + 16);
+  }
+  function transformer(t) {
+    box(TX - 60, TX + 60, 0, 150, -45, 45, [222, 228, 232]);
+    box(TX - 50, TX + 50, 150, 162, -35, 35, [205, 212, 218]);
+    for (const dx of [-22, 22]) { const c = P(TX + dx, 108, 45.5); g.beginPath(); g.arc(c[0], c[1], 17, 0, 7); g.strokeStyle = INK; g.lineWidth = 2.4; g.stroke(); }
+    const scr = front(TX - 38, TX + 38, 26, 66, 45.5); screen(scr, now(), false);
+    const lab = P(TX, -2, 85); g.font = "700 14px Atkinson"; g.fillStyle = INK; g.textAlign = "center"; g.fillText("Transformer", lab[0], lab[1] + 16);
+  }
+  function forgerHouse(t) {
+    const a = grow(2, 1.2); if (!a) return;
+    const [x, z] = FORGER; g.globalAlpha = a;
+    box(x - 55, x + 55, 0, 100, z - 48, z + 48, [251, 222, 226]);
+    const scr = front(x - 10, x + 40, 26, 60, z + 48.5); screen(scr, t, true);
+    const top = P(x, 128, z); g.font = "800 14px Bricolage"; g.textAlign = "center"; g.fillStyle = RED;
+    g.fillText("Forger elsewhere", top[0], top[1] - 8);
+    g.font = "700 11px 'JetBrains Mono'"; g.fillText("heartbeat ✓ street ✗", top[0], top[1] + 8);
+    g.globalAlpha = 1;
+  }
+
+  // cable: poles between houses, sagging spans; sampled in world space
+  const poles = [TX + 95, ...HX.map(x => x + 82)];
+  const cable = []; for (let i = 0; i < poles.length - 1; i++) for (let u = 0; u < 1; u += .1) cable.push([poles[i] + (poles[i + 1] - poles[i]) * u, CY - 16 * Math.sin(Math.PI * u), CZ]);
+  cable.unshift([TX + 40, 150, 40]); cable.push([poles[poles.length - 1], CY, CZ]);
+  const cableAt = x => { for (let i = 1; i < cable.length; i++) if (cable[i][0] >= x) { const a = cable[i - 1], b = cable[i], u = (x - a[0]) / (b[0] - a[0] || 1); return [x, a[1] + (b[1] - a[1]) * u, CZ]; } return cable[cable.length - 1]; };
+  const meterW = k => [HX[k] + 29, 60, HD];
+  const drop = k => [cableAt(HX[k] + 29), meterW(k)];
+
+  function card(t) {
+    const C = [
+      ["A real street", "One transformer, six homes, one cable. Four witnesses come for free.", "FOUR WITNESSES", INK],
+      ["1 · Grid heartbeat", "The same tiny wobble reaches the transformer and every real meter in the same second.", "PROVES WHEN", GREEN],
+      ["2 · Street rhythm", "A voltage ripple only the homes on this cable share. A forger on another street can copy the heartbeat, not this.", "PROVES WHERE", BLUE],
+      ["3 · Ohm's law", "V̂ = V₀ − Σ I·R. Each home's voltage is predicted from the currents. Measured ≈ predicted.", "PREDICTS EACH VOLTAGE", AMBERD],
+      ["4 · Kirchhoff's law", "", "ENERGY MUST ADD UP", RED]][level];
+    const a = ease((t - levelAt) / .45), x = 1186, y = 96 + (1 - a) * 10, w = 222;
+    g.globalAlpha = a;
+    const h = level === 4 ? 178 : 168;
+    g.fillStyle = INK; g.beginPath(); g.roundRect(x + 5, y + 5, w, h, 14); g.fill();
+    g.fillStyle = "#fffdf8"; g.strokeStyle = INK; g.lineWidth = 2.5; g.beginPath(); g.roundRect(x, y, w, h, 14); g.fill(); g.stroke();
+    g.fillStyle = C[3]; g.beginPath(); g.roundRect(x, y, 8, h, [14, 0, 0, 14]); g.fill();
+    g.textAlign = "left"; g.fillStyle = C[3]; g.font = "700 11.5px 'JetBrains Mono'"; g.fillText(C[2], x + 22, y + 26);
+    g.fillStyle = INK; g.font = "800 19px Bricolage"; g.fillText(C[0], x + 22, y + 52);
+    if (level === 4) {
+      const tin = 32.4 + .3 * Math.sin(t * .7), loss = .8 + .05 * Math.sin(t * 1.3), met = tin - loss;
+      g.font = "700 14px 'JetBrains Mono'"; g.fillStyle = "#464b57";
+      const row = (l, v, yy, col) => { g.fillStyle = col; g.fillText(l, x + 22, yy); g.textAlign = "right"; g.fillText(v, x + w - 16, yy); g.textAlign = "left"; };
+      row("transformer", tin.toFixed(1) + " kW", y + 84, INK);
+      row("Σ meters", met.toFixed(1) + " kW", y + 108, "#464b57");
+      row("+ losses", loss.toFixed(1) + " kW", y + 130, "#464b57");
+      g.strokeStyle = INK; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x + 22, y + 140); g.lineTo(x + w - 16, y + 140); g.stroke();
+      g.fillStyle = GREEN; g.font = "800 16px Bricolage"; g.fillText("= adds up ✓", x + 22, y + 164);
+    } else {
+      g.font = "600 14.5px Atkinson"; g.fillStyle = "#464b57";
+      let line = "", yy = y + 78; for (const w0 of C[1].split(" ")) { const tst = line ? line + " " + w0 : w0; if (g.measureText(tst).width > w - 36) { g.fillText(line, x + 22, yy); yy += 19; line = w0; } else line = tst; } g.fillText(line, x + 22, yy);
+    }
+    g.globalAlpha = 1;
+  }
+
+  function draw() {
+    const t = now();
+    const yawT = [-.06, -.04, -.09, -.03, -.07][level] + .03 * Math.sin(t * .35), pitchT = [.5, .47, .52, .5, .5][level];
+    yaw += (yawT - yaw) * .035; pitch += (pitchT - pitch) * .035;
+    g.clearRect(0, 0, CW, CH);
+    // ground + road
+    poly([P(-820, 0, -560), P(900, 0, -560), P(900, 0, 330), P(-820, 0, 330)], "#f1ebdd");
+    g.strokeStyle = "rgba(23,25,31,.05)"; g.lineWidth = 1;
+    for (let x = -800; x <= 900; x += 100) { path([P(x, 0, -560), P(x, 0, 330)]); g.stroke(); }
+    for (let z = -500; z <= 330; z += 100) { path([P(-820, 0, z), P(900, 0, z)]); g.stroke(); }
+    poly([P(-820, 0, 160), P(900, 0, 160), P(900, 0, 280), P(-820, 0, 280)], "#e6dcc6");
+    // street boundary (witness 2)
+    const a2 = grow(2, 1.1);
+    if (a2) {
+      const pts = []; for (let i = 0; i < 64; i++) { const u = i / 64 * Math.PI * 2; pts.push(P(-25 + 655 * Math.cos(u), 0, 40 + 200 * Math.sin(u))); }
+      g.globalAlpha = a2; poly(pts, "rgba(47,111,220,.07)"); g.setLineDash([8, 7]); poly(pts, null, BLUE, 2.2); g.setLineDash([]);
+      const lp = P(-560, 0, 215); g.fillStyle = BLUE; g.font = "800 14px Bricolage"; g.textAlign = "left"; g.fillText("this transformer's street", lp[0], lp[1]); g.globalAlpha = 1;
+    }
+    // objects far to near
+    const objs = [{ d: P(TX, 60, 0)[2], f: () => transformer(t) }, ...HX.map((x, k) => ({ d: P(x, 60, 0)[2], f: () => house(k, t) })), { d: P(FORGER[0], 60, FORGER[1])[2], f: () => forgerHouse(t) }];
+    objs.sort((a, b) => b.d - a.d).forEach(o => o.f());
+    // poles, cable, drops
+    g.strokeStyle = "#5b606b"; g.lineWidth = 3.2; poles.forEach(x => { path([P(x, 0, CZ), P(x, CY + 14, CZ)]); g.stroke(); });
+    const cs = cable.map(p => P(...p));
+    g.strokeStyle = INK; g.lineWidth = 2.6; path(cs); g.stroke();
+    g.lineWidth = 1.6; HX.forEach((_, k) => { path(drop(k).map(p => P(...p))); g.stroke(); });
+    // witness 2: the street's ripple runs along the cable
+    if (a2) {
+      const u = (t % 2.2) / 2.2;
+      g.globalAlpha = a2 * .55; g.strokeStyle = BLUE; g.lineWidth = 3.6; path(cs); g.stroke(); g.globalAlpha = 1;
+      cs.forEach((p, i) => { const k = Math.exp(-((((i / (cs.length - 1)) - u) / .045) ** 2)); if (k > .03) { g.globalAlpha = a2 * k; g.fillStyle = "#6aa0ff"; g.beginPath(); g.arc(p[0], p[1], 7 * k + 2, 0, 7); g.fill(); } });
+      g.globalAlpha = 1;
+    }
+    // witness 1: one heartbeat from the sky, into every meter in the same second
+    const a1 = grow(1, .8);
+    if (a1) {
+      g.globalAlpha = a1;
+      g.fillStyle = "#dcf5e7"; g.strokeStyle = GREEN; g.lineWidth = 2; g.setLineDash([6, 6]); g.beginPath(); g.roundRect(30, 12, 1360, 58, 12); g.fill(); g.stroke(); g.setLineDash([]);
+      g.fillStyle = GREEN; g.font = "700 12px 'JetBrains Mono'"; g.textAlign = "left"; g.fillText("GRID HEARTBEAT", 48, 36); g.font = "600 12px 'JetBrains Mono'"; g.fillText("50 Hz ± a few mHz", 48, 54);
+      g.beginPath(); for (let x = 210; x <= 1372; x += 4) { const y = 41 - hb(t - (1372 - x) / 260) * 15; x === 210 ? g.moveTo(x, y) : g.lineTo(x, y); } g.strokeStyle = GREEN; g.lineWidth = 2.6; g.stroke();
+      const targets = [P(TX, 70, 45), ...HX.map((_, k) => P(...meterW(k)))];
+      const p = (t % 1.8) / 1.8;
+      targets.forEach(([x, y]) => {
+        g.strokeStyle = "rgba(31,157,95,.32)"; g.lineWidth = 1.6; g.setLineDash([3, 6]); path([[x, 72], [x, y]]); g.stroke(); g.setLineDash([]);
+        if (p < .45) { const e = ease(p / .45), yy = 72 + (y - 72) * e; g.fillStyle = TRACE; g.beginPath(); g.arc(x, yy, 6, 0, 7); g.fill(); g.strokeStyle = GREEN; g.lineWidth = 2; g.stroke(); }
+        else { const e = (p - .45) / .55; g.strokeStyle = `rgba(57,217,138,${1 - e})`; g.lineWidth = 3; g.beginPath(); g.arc(x, y, 8 + 30 * e, 0, 7); g.stroke(); }
+      });
+      if (p >= .45 && p < .8) { g.fillStyle = GREEN; g.font = "800 15px Bricolage"; g.textAlign = "center"; g.fillText("same wobble, same second, everywhere", 600, 92); }
+      g.globalAlpha = 1;
+    }
+    // witness 3: Ohm's law voltage bars, stepping down the cable
+    const a3 = grow(3, 1.1);
+    if (a3) {
+      const bars = [[TX, 190, 0, 0], ...HX.map((x, k) => [x, 190, k + 1, k])];
+      const tops = [];
+      bars.forEach(([x, y, n]) => {
+        const b = [P(x, y, 0)[0], 232], full = 76, pred = full - n * 8, meas = pred + 1.8 * Math.sin(t * 2.3 + n);
+        g.fillStyle = "#fdf0cb"; g.strokeStyle = AMBERD; g.lineWidth = 1.5; g.beginPath(); g.roundRect(b[0] - 8, b[1] - full, 16, full, 4); g.fill(); g.stroke();
+        g.fillStyle = AMBER; g.beginPath(); g.roundRect(b[0] - 8, b[1] - meas * a3, 16, meas * a3, 4); g.fill(); g.stroke();
+        tops.push([b[0], b[1] - pred * a3]);
+        g.fillStyle = AMBERD; g.font = "700 11px 'JetBrains Mono'"; g.textAlign = "center"; g.fillText((230 - n * 1.4).toFixed(1) + " V", b[0], b[1] - full - 7);
+      });
+      g.globalAlpha = a3; g.strokeStyle = AMBERD; g.lineWidth = 2.4; g.setLineDash([9, 5]); path(tops); g.stroke(); g.setLineDash([]);
+      tops.forEach(([x, y]) => { g.fillStyle = "#fffdf8"; g.beginPath(); g.arc(x, y, 4.5, 0, 7); g.fill(); g.stroke(); });
+      g.globalAlpha = 1;
+    }
+    // witness 4: energy flows from the transformer into every home, and must add up
+    const a4 = grow(4, .8);
+    if (a4) {
+      g.globalAlpha = a4;
+      const routes = HX.map((_, k) => { const [c, m] = drop(k); const pre = cable.filter(p => p[0] <= c[0]); return [...pre, c, m].map(p => P(...p)); });
+      for (let i = 0; i < 42; i++) {
+        const k = i % 6, r = routes[k], speed = .22 + (i % 7) * .015, f = ((t * speed + i * .137) % 1);
+        const L = []; let tot = 0; for (let j = 1; j < r.length; j++) { tot += Math.hypot(r[j][0] - r[j - 1][0], r[j][1] - r[j - 1][1]); L.push(tot); }
+        let s = f * tot, j = 0; while (j < L.length - 1 && L[j] < s) j++;
+        const s0 = j ? L[j - 1] : 0, u = (s - s0) / ((L[j] - s0) || 1), x = r[j][0] + (r[j + 1][0] - r[j][0]) * u, y = r[j][1] + (r[j + 1][1] - r[j][1]) * u;
+        g.fillStyle = "rgba(224,52,75,.25)"; g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
+        g.fillStyle = RED; g.beginPath(); g.arc(x, y, 3.4, 0, 7); g.fill();
+      }
+      const tp = P(TX + 60, 150, 45); g.fillStyle = RED; g.font = "800 15px Bricolage"; g.textAlign = "left"; g.fillText("IN →", tp[0] + 6, tp[1] - 12);
+      g.globalAlpha = 1;
+    }
+    card(t);
+  }
+  let drawn = false;
+  (function loop() { requestAnimationFrame(loop); if (drawn && !sec.classList.contains("active")) return; draw(); drawn = true; })();
 })();
 
 /* 7: decision walk */
