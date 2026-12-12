@@ -175,7 +175,7 @@ export function makeHouse(j, M, bins) {
   bins.add(M.stone, placed(box(doorW + 0.6, 0.14, 0.45), doorX, 0.07, front + face * 0.22));
   const winY = h1 * 0.56, wins = [];
   for (const wx of [x - w * 0.3, x + w * 0.3]) if (Math.abs(wx - doorX) > doorW * 0.95) wins.push([wx, winY, fz, rotY]);
-  if (two) wins.push([upX + r(-upW * 0.15, upW * 0.15), h1 + h2 * 0.55, fz, rotY]);
+  if (two) wins.push([upX + r(-upW * 0.15, upW * 0.15), h1 + h2 * 0.55, upZ - side * upD / 2 + face * 0.01, rotY]);   // on the set-back upper wall, not in mid-air
   const backZ = front + side * d + side * 0.01, backRot = rotY + Math.PI;
   for (const bx of [x - w * 0.24, x + w * 0.24]) if (rnd() < 0.75) wins.push([bx, h1 * 0.6, backZ, backRot, 0.62, 0.82]);
   if (two && rnd() < 0.7) wins.push([upX, h1 + h2 * 0.55, backZ, backRot, 0.62, 0.82]);

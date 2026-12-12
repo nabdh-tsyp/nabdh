@@ -99,6 +99,8 @@ export class Stage {
     this.renderer.toneMappingExposure = 1.0;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.shadowMap.autoUpdate = false;                  // the street is static: redraw the sun's shadow map now and then, not every frame
+    this.shadowTick = 0;
     this.camera = new THREE.PerspectiveCamera(42, 1, 0.5, 1200);
     this.clock = new THREE.Clock();
     this.time = 0;
@@ -143,12 +145,9 @@ export class Stage {
     this.quality = q;
     this.dpr = q === 2 ? Math.min(devicePixelRatio * (this.hq ? 1.5 : 1), this.hq ? 2 : 1.5) : 1;
     this.renderer.setPixelRatio(this.dpr);
-    this.gtao.enabled = q === 2;
+    // shadows and contact shading stay on at every level: without them the white houses read as flat grey boxes
+    this.gtao.updateGtaoMaterial({ samples: q === 2 ? 8 : 4 });
     this.hTilt.enabled = this.vTilt.enabled = false;
-    if (this.renderer.shadowMap.enabled !== (q === 2)) {
-      this.renderer.shadowMap.enabled = q === 2;
-      for (const sc of [this.street, this.tunisia]) sc.traverse(o => { if (o.material) o.material.needsUpdate = true; });
-    }
     this.resize();
   }
 
@@ -449,6 +448,7 @@ export class Stage {
 
   frame() {
     const dt = Math.min(0.05, this.clock.getDelta()); this.time += dt;
+    if (this.shadowTick-- <= 0) { this.renderer.shadowMap.needsUpdate = true; this.shadowTick = 30; }
     const t = this.time;
     if (this.tween) {
       const tw = this.tween; tw.k = Math.min(1, tw.k + dt / tw.dur);
