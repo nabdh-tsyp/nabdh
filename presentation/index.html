@@ -594,12 +594,12 @@ body.dk #side button { border-color: #2d3640; color: #8a98a6; }
     <h2><svg class="badge"><use href="#bot"/></svg>NABDH Live: you attack, it is never told</h2>
     <div class="live">
       <div class="clips">
-        <div class="clip step" style="--c:var(--red)"><video src="clips/replay.mp4" poster="img/street.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Replay caught, delay found</div></div>
-        <div class="clip step" style="--c:var(--red)"><video src="clips/steal.mp4" poster="img/steal.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Reports less, physics confirms</div></div>
-        <div class="clip step" style="--c:var(--amber)"><video src="clips/loose.mp4" poster="img/loose.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Loose wire: send a crew</div></div>
-        <div class="clip step" style="--c:var(--violet)"><video src="clips/trip.mp4" poster="img/trip.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Plant trip: real, trust it</div></div>
+        <div class="clip step" data-do="zoom:clips/replay.mp4" data-undo="zoom:close" style="--c:var(--red)"><video src="clips/replay.mp4" poster="img/street.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Replay caught, delay found</div></div>
+        <div class="clip step" data-do="zoom:clips/steal.mp4" data-undo="zoom:clips/replay.mp4" style="--c:var(--red)"><video src="clips/steal.mp4" poster="img/steal.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Reports less, physics confirms</div></div>
+        <div class="clip step" data-do="zoom:clips/loose.mp4" data-undo="zoom:clips/steal.mp4" style="--c:var(--amber)"><video src="clips/loose.mp4" poster="img/loose.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Loose wire: send a crew</div></div>
+        <div class="clip step" data-do="zoom:clips/trip.mp4" data-undo="zoom:clips/loose.mp4" style="--c:var(--violet)"><video src="clips/trip.mp4" poster="img/trip.jpg" muted loop playsinline preload="auto"></video><div class="zoomi"><svg class="ico"><use href="#i-zoom"/></svg></div><div class="cap"><i></i>Plant trip: real, trust it</div></div>
       </div>
-<i class="step act" data-do="zoom:clips/replay.mp4" data-undo="zoom:close"></i><i class="step act" data-do="zoom:clips/steal.mp4" data-undo="zoom:clips/replay.mp4"></i><i class="step act" data-do="zoom:clips/loose.mp4" data-undo="zoom:clips/steal.mp4"></i><i class="step act" data-do="zoom:clips/trip.mp4" data-undo="zoom:clips/loose.mp4"></i><i class="step act" data-do="zoom:close" data-undo="zoom:clips/trip.mp4"></i>
+<i class="step act" data-do="zoom:close" data-undo="zoom:clips/trip.mp4"></i>
       <div class="steps9">
         <div class="st9"><span class="n">1</span><div><b>Pick an attack</b><span>Replay, fake, reports less, loose wire, smart forger, plant trip.</span></div></div>
         <div class="st9"><span class="n">2</span><div><b>Click any house</b><span>In a 3D street of 24 homes in Sfax.</span></div></div>
@@ -765,7 +765,7 @@ function next() {
   const hidden = slides[cur].querySelector(".step:not(.on)");
   const zoomOpen = $("#zoom").classList.contains("on");
   if (zoomOpen && !(hidden && (hidden.dataset.do || "").startsWith("zoom"))) { closeZoom(); return; }
-  if (hidden) { hidden.classList.add("on"); hidden.querySelectorAll("video").forEach(v => v.play().catch(() => {})); run(hidden.dataset.do); stepHooks.forEach(f => f()); return; }
+  if (hidden) { hidden.classList.add("on"); if (!(hidden.dataset.do || "").startsWith("zoom")) hidden.querySelectorAll("video").forEach(v => v.play().catch(() => {})); run(hidden.dataset.do); stepHooks.forEach(f => f()); return; }
   if (cur < slides.length - 1) show(cur + 1);
 }
 function prev() {
@@ -790,7 +790,7 @@ document.addEventListener("click", e => { const b = e.target.closest("button"); 
 
 /* zoomable clips */
 const zoom = $("#zoom"), zv = zoom.querySelector("video");
-function openZoom(src, t = 0) { zv.src = src; zv.currentTime = t; zoom.classList.add("on"); zv.play().catch(() => {}); }
+function openZoom(src, t = 0) { $$(".slide video").forEach(v => v.pause()); zv.pause(); zv.src = src; zv.currentTime = t; zoom.classList.add("on"); zv.play().catch(() => {}); }
 function closeZoom() { zoom.classList.remove("on"); zv.pause(); }
 VERB.zoom = a => a === "close" ? closeZoom() : openZoom(a);
 $$(".clip").forEach(c => c.addEventListener("click", () => { const v = c.querySelector("video"); openZoom(v.src, v.currentTime); }));
