@@ -225,7 +225,8 @@ export class CaseFile {
         const arrs = picks.map(k => d.series(k, key, 50)), [lo, hi] = spread(arrs);
         arrs.forEach((a, i) => line(a, i ? "rgba(91,75,196,.45)" : EVENT, i ? 1.4 : 2.2, lo, hi));
         label(key === "f" ? "grid frequency seen by 6 homes" : "voltage seen by 6 homes", 6, 12, EVENT);
-        const moved = d.state.filter(s => s.v === V.GRID_EVENT).length;
+        c.moved = Math.max(c.moved || 0, d.state.filter(s => s.v === V.GRID_EVENT).length);
+        const moved = c.moved;
         metric.textContent = `${moved} of 24 homes moved together, at the same second. When everyone sees the same thing, it is real.`; break;
       }
     }

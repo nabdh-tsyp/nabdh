@@ -115,6 +115,7 @@ Examples of the explanations NABDH writes are in
 
 - [Full project report (PDF)](docs/final/NABDH_Final_Report.pdf)
 - [IEEE-format paper (PDF)](docs/final/NABDH_IEEE_Paper.pdf)
+- [Demo video (MP4, 3 min)](docs/final/NABDH_Demo.mp4)
 - [NABDH Live app](app/dist/nabdh-live.html), one offline HTML file
 
 ## Documents
