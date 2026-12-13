@@ -9,6 +9,8 @@ misbehaving or is the data?*
 
 ## Final deliverables
 
+**Open online, nothing to install:** https://nabdh-tsyp.github.io/nabdh/ ([NABDH Live](https://nabdh-tsyp.github.io/nabdh/app/dist/nabdh-live.html) · [presentation](https://nabdh-tsyp.github.io/nabdh/presentation/NABDH_Presentation_Live.html))
+
 | | |
 |---|---|
 | Report (25 pages) | [`docs/final/NABDH_Final_Report.pdf`](docs/final/NABDH_Final_Report.pdf) |
