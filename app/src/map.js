@@ -46,7 +46,9 @@ export class TunisiaMap {
   layout() {
     const W = this.W = this.host.clientWidth || innerWidth, H = this.H = this.host.clientHeight || innerHeight;
     this.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const box = [[Math.max(360, W * 0.25), 96], [W - Math.max(420, W * 0.28), H - 104]];
+    const L = Math.max(360, W * 0.25), R = Math.max(420, W * 0.28);   // room for the legend (left) and the city card (right)
+    const box = L + R < W * 0.7 ? [[L, 96], [W - R, H - 104]]        // a narrow window has no room for both: centre Tunisia
+      : [[W * 0.12, Math.min(96, H * 0.15)], [W * 0.88, Math.max(H * 0.15 + 40, H - 104)]];
     const fit = geoOrthographic().rotate([-9.8, -34.0]).clipAngle(90).fitExtent(box, feature(geo.tunisia));
     const m = Math.min(W, H);
     this.keys = [
@@ -108,7 +110,7 @@ export class TunisiaMap {
   draw() {
     const cam = this.camera(this.k * 3);
     const P = this.P = geoOrthographic().rotate([-cam.lon, -cam.lat]).scale(cam.scale).translate([cam.x, cam.y]).clipAngle(90);
-    const path = geoPath(P);
+    const geo2d = geoPath(P), path = f => geo2d(f) || "";             // a shape on the far side of the globe draws nothing
     const z = this.k;                                                  // 0 globe .. 1 Tunisia
     this.halo.setAttribute("cx", cam.x); this.halo.setAttribute("cy", cam.y); this.halo.setAttribute("r", cam.scale * 1.12);
     this.halo.setAttribute("opacity", 1 - clamp01((z - 0.5) * 3));
